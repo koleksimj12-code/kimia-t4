@@ -1,0 +1,253 @@
+// UI: router, views, quiz sessions. UI text via I18N (EN/MS); learning content is always Bahasa Melayu.
+(function () {
+  'use strict';
+  const C = window.Core, $ = (s, r) => (r || document).querySelector(s);
+  const S = () => C.S;
+  const t = (k) => ((window.I18N[S().lang] || {})[k]) || window.I18N.en[k] || k;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const rich = (h) => String(h == null ? '' : h).replace(/\[\[nuc (\S+) (\S+) (\S+)\]\]/g, (m, a, z, x) => '<span class="nuc"><span class="nuc-s"><i>' + a + '</i><i>' + z + '</i></span>' + x + '</span>');
+  const view = () => $('#view');
+  const GOAL = 15;
+  let sess = null, timer = null, deferredInstall = null;
+
+  // ---------- helpers ----------
+  const pill = (lvl) => '<span class="pill ' + lvl + '">' + t(lvl) + '</span>';
+  const bar = (pct, cls) => '<div class="bar ' + (cls || '') + '"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></div>';
+  const go = (h) => { if (location.hash === h) route(); else location.hash = h; };
+  function toast(html) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html; document.body.appendChild(el); setTimeout(() => el.classList.add('show'), 20); setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3600); }
+  function toastAch(ids) { ids.forEach((id, i) => { const a = C.ACH.find((x) => x[0] === id); setTimeout(() => toast('<b>' + a[1] + ' ' + t('unlockedAch') + '</b><br>' + t('ach_' + id)), i * 900); }); }
+  function applyTheme() { const th = S().theme; if (th === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th); document.documentElement.lang = S().lang; }
+  function topbar(title, back) { return '<header class="top">' + (back ? '<a class="back" href="' + back + '" aria-label="' + t('back') + '">‹</a>' : '') + '<h1>' + title + '</h1></header>'; }
+  function setNav(active) { document.querySelectorAll('#nav a').forEach((a) => { a.classList.toggle('on', a.dataset.n === active); const k = a.dataset.k; a.querySelector('span').textContent = t(k); }); }
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+  // ---------- blocks ----------
+  function blocks(list, nodeId) {
+    return list.map((b) => {
+      switch (b.t) {
+        case 'p': return '<p>' + rich(b.h) + '</p>';
+        case 'h': return '<h3>' + rich(b.h) + '</h3>';
+        case 'key': return '<div class="box key"><b>' + t('keyIdea') + '</b><div>' + rich(b.h) + '</div></div>';
+        case 'warn': return '<div class="box warn"><b>' + t('commonMistake') + '</b><div>' + rich(b.h) + '</div></div>';
+        case 'list': return '<ul>' + b.items.map((i) => '<li>' + rich(i) + '</li>').join('') + '</ul>';
+        case 'steps': return '<ol>' + b.items.map((i) => '<li>' + rich(i) + '</li>').join('') + '</ol>';
+        case 'table': return '<div class="tw"><table><thead><tr>' + b.head.map((h) => '<th>' + rich(h) + '</th>').join('') + '</tr></thead><tbody>' + b.rows.map((r) => '<tr>' + r.map((c) => '<td>' + rich(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+        case 'fig': return '<figure><img loading="lazy" src="assets/fig/' + esc(b.src) + '" alt="' + esc(b.cap || '') + '"><figcaption>' + rich(b.cap || '') + '</figcaption></figure>';
+      }
+      return '';
+    }).join('');
+  }
+
+  // ---------- views ----------
+  function viewHome() {
+    setNav('home'); const s = S(), lv = C.levelOf(s.xp), lo = C.levelFloor(lv), hi = C.levelFloor(lv + 1);
+    const due = C.dueIds().length, today = C.todayCount();
+    let cont = s.last && C.nodeMap[s.last] ? s.last : C.chapters[0].nodes[0].id;
+    const cm = C.nodeMap[cont];
+    view().innerHTML = '<header class="top home"><div><h1>' + t('appName') + '</h1><p class="sub">' + t('tagline') + '</p></div><button class="chip" data-act="lang">' + (s.lang === 'en' ? 'MS' : 'EN') + '</button></header>' +
+      '<section class="card hero"><div class="row"><div class="lvl"><small>' + t('level') + '</small><b>' + lv + '</b></div><div class="grow"><div class="between"><span>' + s.xp + ' XP</span><span>' + (hi - s.xp) + ' → ' + (lv + 1) + '</span></div>' + bar(100 * (s.xp - lo) / (hi - lo)) + '</div></div>' +
+      '<div class="stats3"><div><b>🔥 ' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>' + Math.min(today, GOAL) + '/' + GOAL + '</b><small>' + t('dailyGoal') + '</small></div><div><b>' + Object.keys(s.cards).length + '</b><small>' + t('cardsLearned') + '</small></div></div>' + bar(100 * today / GOAL, 'teal') + '</section>' +
+      '<a class="card cta" href="#/node/' + cont + '"><small>' + (s.last ? t('pickUp') : t('noProgress')) + '</small><b>' + esc(cm.node.title.replace(/<[^>]*>/g, '')) + '</b><span class="go">' + t('continue') + ' ›</span></a>' +
+      (due ? '<a class="card cta review" href="#/review"><small>' + t('reviewDue') + '</small><b>' + due + ' ' + t('questions') + '</b><span class="go">' + t('reviewStart') + ' ›</span></a>' : '') +
+      '<h2>' + t('chapters') + '</h2><div class="chapters">' + C.chapters.map((ch) => { const p = C.chapterProgress(ch); return '<a class="card ch" href="#/ch/' + ch.id + '"><div class="chno">' + ch.no + '</div><div class="grow"><b>' + esc(ch.title) + '</b><p>' + esc(ch.blurb) + '</p>' + bar(p.pct) + '<small>' + p.done + '/' + p.total + ' ' + t('nodeDone') + '</small></div></a>'; }).join('') + '</div>';
+  }
+
+  function viewChapter(id) {
+    const ch = C.chapters.find((c) => c.id === id); if (!ch) return go('#/'); setNav('home');
+    const ex = S().exams[ch.id];
+    view().innerHTML = topbar(t('chapter') + ' ' + ch.no, '#/') + '<div class="pad"><h2 class="ctitle">' + esc(ch.title) + '</h2><p class="muted">' + esc(ch.blurb) + '</p>' +
+      '<div class="path">' + ch.nodes.map((n, i) => { const st = C.nodeState(n.id), un = C.nodeUnlocked(n.id); return '<a class="node ' + (un ? '' : 'lock') + ' ' + st.level + '" href="' + (un ? '#/node/' + n.id : '#/node/' + n.id) + '"><div class="dot">' + (un ? (st.level === 'lMastered' ? '★' : i + 1) : '🔒') + '</div><div class="grow"><b>' + rich(n.title) + '</b><small>' + n.minutes + ' ' + t('min') + ' · ' + n.questions.length + ' ' + t('questions') + '</small>' + (un ? bar(st.strength, st.level === 'lMastered' ? 'gold' : '') : '<small>' + t('lockedHint') + '</small>') + '</div>' + (un ? pill(st.level) : '') + '</a>'; }).join('') + '</div>' +
+      '<a class="card cta exam" href="#/exam/' + ch.id + '"><small>' + t('exam') + (ex ? ' · ' + t('bestScore') + ' ' + ex.best + '%' : '') + '</small><b>' + t('examStart') + '</b><span class="go">›</span></a></div>';
+  }
+
+  function viewNode(id) {
+    const m = C.nodeMap[id]; if (!m) return go('#/'); setNav('home'); const n = m.node, st = C.nodeState(id), un = C.nodeUnlocked(id);
+    if (!un) { view().innerHTML = topbar(rich(n.title), '#/ch/' + m.ch.id) + '<div class="pad"><div class="card"><h2>🔒 ' + t('locked') + '</h2><p>' + t('lockedHint') + '</p><a class="btn" href="#/ch/' + m.ch.id + '">' + t('back') + '</a></div></div>'; return; }
+    const ex = n.example, next = m.ch.nodes[m.idx + 1];
+    view().innerHTML = topbar(esc(m.ch.no + '.' + (m.idx + 1)) + ' · ' + rich(n.title), '#/ch/' + m.ch.id) + '<article class="pad learn">' +
+      '<div class="goals"><b>' + t('goals') + '</b><ul>' + n.goals.map((g) => '<li>' + rich(g) + '</li>').join('') + '</ul></div>' + blocks(n.learn, id) +
+      '<div class="card ex"><b>' + t('example') + '</b><h3>' + rich(ex.title) + '</h3><p>' + rich(ex.problem) + '</p><ol class="exsteps">' + ex.steps.map((s, i) => '<li class="' + (i === 0 ? 'show' : '') + '">' + rich(s) + '</li>').join('') + '</ol><button class="btn ghost" data-act="exstep">' + t('next') + '</button></div>' +
+      '<div class="sticky"><div class="between">' + pill(st.level) + '<span>' + t('mastery') + ' ' + st.strength + '%</span></div>' + bar(st.strength) +
+      '<a class="btn" href="#/practice/' + id + '">' + t('startPractice') + '</a>' + (st.sessions === 0 ? '<a class="btn ghost" href="#/skip/' + id + '">' + t('skipTest') + '</a><small class="muted">' + t('skipTestHint') + '</small>' : '') + (st.strength >= 60 && next ? '<a class="btn ghost" href="#/node/' + next.id + '">' + t('nextTopic') + ' ›</a>' : '') + '</div></article>';
+  }
+
+  // ---------- sessions ----------
+  function startSession(kind, qs, meta) {
+    stopTimer(); sess = Object.assign({ kind, qs: qs.map((q) => ({ q })), i: 0, results: [], retry: false, hint: 0, checked: false }, meta);
+    if (!sess.qs.length) return go('#/');
+    if (kind === 'exam') { sess.deadline = Date.now() + 15 * 60000; timer = setInterval(tick, 500); }
+    renderQ();
+  }
+  function tick() { const el = $('#timer'); if (!el || !sess || !sess.deadline) return stopTimer(); const left = Math.max(0, sess.deadline - Date.now()); el.textContent = Math.floor(left / 60000) + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0'); if (left <= 0) { stopTimer(); finishSession(true); } }
+  function prepView(item) {
+    if (item.view) return item.view; const q = item.q, v = {};
+    if (q.t === 'mcq') v.perm = C.shuffle([0, 1, 2, 3]);
+    if (q.t === 'match') v.perm = C.shuffle(q.pairs.map((_, i) => i));
+    if (q.t === 'order') { let o; do { o = C.shuffle(q.items.map((_, i) => i)); } while (o.every((v2, i) => v2 === i) && q.items.length > 1); v.order = o; }
+    return (item.view = v);
+  }
+  function inputHTML(q, v) {
+    switch (q.t) {
+      case 'mcq': return '<div class="opts">' + v.perm.map((oi) => '<button class="opt" data-act="opt" data-v="' + oi + '"><span class="k"></span>' + rich(q.o[oi]) + '</button>').join('') + '</div>';
+      case 'tf': return '<div class="opts two"><button class="opt" data-act="opt" data-v="true">' + t('trueL') + '</button><button class="opt" data-act="opt" data-v="false">' + t('falseL') + '</button></div>';
+      case 'num': return '<div class="inrow"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="' + t('typeNumber') + '">' + (q.unit ? '<span class="unit">' + rich(q.unit) + '</span>' : '') + '</div>';
+      case 'fill': return '<div class="inrow"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + t('typeAnswer') + '"></div>';
+      case 'match': return '<p class="muted">' + t('matchIt') + '</p><div class="match">' + q.pairs.map((p, i) => '<div class="mrow"><div class="ml">' + rich(p[0]) + '</div><select class="msel" data-row="' + i + '"><option value="">' + t('choose') + '</option>' + v.perm.map((ri) => '<option value="' + ri + '">' + esc(String(q.pairs[ri][1]).replace(/<[^>]*>/g, '')) + '</option>').join('') + '</select></div>').join('') + '</div>';
+      case 'order': return '<p class="muted">' + t('order') + '</p><ol class="ord">' + v.order.map((oi, pos) => '<li><span>' + rich(q.items[oi]) + '</span><span class="mv"><button data-act="mv" data-p="' + pos + '" data-d="-1" aria-label="' + t('moveUp') + '">▲</button><button data-act="mv" data-p="' + pos + '" data-d="1" aria-label="' + t('moveDown') + '">▼</button></span></li>').join('') + '</ol>';
+    }
+    return '';
+  }
+  function renderQ() {
+    setNav(sess.kind === 'review' ? 'review' : 'home'); const item = sess.qs[sess.i], q = item.q, v = prepView(item), n = sess.qs.length; sess.hint = 0; sess.checked = false; sess.sel = null;
+    const exam = sess.kind === 'exam';
+    view().innerHTML = '<header class="top"><a class="back" href="#" data-act="quit" aria-label="' + t('back') + '">✕</a><div class="grow">' + bar(100 * sess.i / n) + '</div><span class="qn">' + (sess.i + 1) + '/' + n + '</span>' + (exam ? '<span class="timer" id="timer"></span>' : '') + '</header>' +
+      '<div class="pad qwrap"><div class="qmeta"><span class="d d' + q.d + '"></span>' + (sess.retry && item.retry ? '<span class="pill lLearning">' + t('retry') + '</span>' : '') + '</div><div class="qtext">' + rich(q.q) + '</div>' + inputHTML(q, v) +
+      '<div id="fb"></div><div class="qbtns">' + (exam ? '' : '<button class="btn ghost" data-act="hint" id="hintbtn"' + (q.h && q.h.length ? '' : ' disabled hidden') + '>💡 ' + t('hint') + '</button>') + '<button class="btn" data-act="check" id="chk">' + t('check') + '</button></div></div>';
+    if (exam) tick(); const inp = $('#ans'); if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 50);
+  }
+  function collect(q, v) {
+    if (q.t === 'mcq') return sess.sel === null ? undefined : +sess.sel;
+    if (q.t === 'tf') return sess.sel === null ? undefined : sess.sel === 'true';
+    if (q.t === 'num' || q.t === 'fill') { const x = $('#ans').value.trim(); return x === '' ? undefined : x; }
+    if (q.t === 'match') { const r = [...document.querySelectorAll('.msel')].map((s) => s.value); return r.some((x) => x === '') ? undefined : r.map(Number); }
+    if (q.t === 'order') return v.order.slice();
+  }
+  function answerText(q) {
+    switch (q.t) {
+      case 'mcq': return rich(q.o[q.a]); case 'tf': return q.a ? t('trueL') : t('falseL');
+      case 'num': return esc(String(q.a)) + (q.unit ? ' ' + rich(q.unit) : ''); case 'fill': return esc(q.a[0]);
+      case 'match': return q.pairs.map((p) => rich(p[0]) + ' → ' + rich(p[1])).join('<br>'); case 'order': return q.items.map((s, i) => (i + 1) + '. ' + rich(s)).join('<br>');
+    }
+  }
+  function respText(q, resp, v) {
+    switch (q.t) {
+      case 'mcq': return rich(q.o[resp]); case 'tf': return resp ? t('trueL') : t('falseL'); case 'num': case 'fill': return esc(resp);
+      case 'match': return resp.map((ri, i) => rich(q.pairs[i][0]) + ' → ' + rich(q.pairs[ri][1])).join('<br>'); case 'order': return resp.map((oi, i) => (i + 1) + '. ' + rich(q.items[oi])).join('<br>');
+    }
+  }
+  function doCheck() {
+    const item = sess.qs[sess.i], q = item.q, v = item.view; if (sess.checked) return;
+    const resp = collect(q, v); if (resp === undefined) return;
+    const ok = C.check(q, resp); const score = ok ? (sess.hint ? 0.5 : 1) : 0;
+    sess.checked = true; sess.results.push({ q, resp, ok, score, view: v, retry: !!item.retry });
+    if (!item.retry || sess.kind === 'review') C.recordAnswer(q.id, ok, sess.hint > 0); else C.recordAnswer(q.id, ok, true);
+    if (sess.kind === 'exam') { next(); return; }
+    document.querySelectorAll('.opt,input,select,.mv button').forEach((e) => { e.disabled = true; });
+    if (q.t === 'mcq') { document.querySelectorAll('.opt').forEach((b) => { const oi = +b.dataset.v; if (oi === q.a) b.classList.add('right'); else if (oi === resp) b.classList.add('wrong'); }); }
+    if (q.t === 'tf') { document.querySelectorAll('.opt').forEach((b) => { const bv = b.dataset.v === 'true'; if (bv === q.a) b.classList.add('right'); else if (bv === resp) b.classList.add('wrong'); }); }
+    const last = sess.i === sess.qs.length - 1 && !(sess.kind === 'node' && !sess.retry && sess.results.some((r) => !r.ok));
+    $('#fb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + t('correct') : '✗ ' + t('incorrect')) + '</b>' + (!ok ? '<div class="ca"><small>' + t('correctAnswer') + '</small><div>' + answerText(q) + '</div></div>' : '') + '<div class="ex"><small>' + t('explanation') + '</small><div>' + rich(q.e) + '</div></div></div>';
+    const btn = $('#chk'); btn.disabled = false; btn.dataset.act = 'next'; btn.textContent = (sess.i === sess.qs.length - 1 && !needRetry()) ? t('finish') : t('next');
+    if (!ok) $('#fb').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const hb = $('#hintbtn'); if (hb) hb.hidden = true;
+  }
+  const needRetry = () => sess.kind === 'node' && !sess.retry && sess.results.some((r) => !r.ok && r.score === 0);
+  function next() {
+    if (sess.i < sess.qs.length - 1) { sess.i++; return renderQ(); }
+    if (needRetry()) { sess.retry = true; const wrong = sess.results.filter((r) => r.score === 0).slice(0, 3).map((r) => ({ q: r.q, retry: true })); sess.qs = sess.qs.concat(wrong); sess.i++; return renderQ(); }
+    finishSession(false);
+  }
+  function finishSession(timeUp) {
+    stopTimer(); const k = sess.kind; let r;
+    const firstResults = sess.results.filter((x) => !x.retry);
+    if (k === 'exam') {
+      while (sess.results.length < sess.qs.length) { const q = sess.qs[sess.results.length].q; sess.results.push({ q, resp: undefined, ok: false, score: 0, view: sess.qs[sess.results.length].view || {}, skipped: true }); }
+      r = C.finishExam(sess.ch, sess.results); renderExamResult(r, timeUp);
+    } else if (k === 'review') { r = C.finishReview(sess.results); renderSummary(r); }
+    else { r = C.finishNodeSession(sess.node, firstResults, k); renderSummary(r); }
+    if (r.newAch && r.newAch.length) toastAch(r.newAch);
+  }
+  function renderSummary(r) {
+    const k = sess.kind, pct = Math.round(100 * r.acc), emoji = pct === 100 ? '🏆' : pct >= 70 ? '👏' : pct >= 40 ? '💪' : '📚';
+    let body;
+    body = '<div class="pad center"><div class="big">' + emoji + '</div><h2>' + t('sessionDone') + '</h2><div class="stats3"><div><b>' + (Math.round(r.score * 2) / 2) + '/' + r.total + '</b><small>' + t('score') + '</small></div><div><b>+' + r.xp + '</b><small>' + t('xpEarned') + '</small></div>' + (r.after ? '<div><b>' + r.after.strength + '%</b><small>' + t('masteryNow') + '</small></div>' : '') + '</div>' + (r.leveled ? '<div class="box key"><b>⬆ ' + t('newLevel') + ' ' + t('level') + ' ' + C.levelOf(S().xp) + '</b></div>' : '');
+    if (k === 'skip') body += '<p>' + (r.after.skipped ? '✅ ' + t('skipPassed') : t('skipFailed')) + '</p>';
+    if (r.after) body += '<div class="between">' + pill(r.before.level) + '<span>→</span>' + pill(r.after.level) + '</div>' + bar(r.after.strength);
+    body += '<div class="actions">';
+    if (k === 'node' || k === 'skip') { const m = C.nodeMap[sess.node.id], nx = m.ch.nodes[m.idx + 1]; if (k === 'skip' && !r.after.skipped) body += '<a class="btn" href="#/node/' + sess.node.id + '">' + t('study') + '</a>'; if (nx && r.after.strength >= 60) body += '<a class="btn" href="#/node/' + nx.id + '">' + t('nextTopic') + ' ›</a>'; body += '<a class="btn ghost" href="#/practice/' + sess.node.id + '">' + t('again') + '</a><a class="btn ghost" href="#/ch/' + m.ch.id + '">' + t('backToMap') + '</a>'; }
+    else body += '<a class="btn" href="#/">' + t('home') + '</a>';
+    view().innerHTML = body + '</div></div>';
+  }
+  function renderExamResult(r, timeUp) {
+    const ch = sess.ch; setNav('home');
+    view().innerHTML = '<div class="pad"><div class="center"><div class="big">' + (r.pct >= 80 ? '🎓' : r.pct >= 50 ? '👍' : '📚') + '</div><h2>' + t('examResult') + '</h2><div class="stats3"><div><b>' + r.pct + '%</b><small>' + t('score') + ' (' + r.score + '/' + r.total + ')</small></div><div><b>+' + r.xp + '</b><small>XP</small></div><div><b>' + S().exams[ch.id].best + '%</b><small>' + t('bestScore') + '</small></div></div></div>' +
+      '<h3>' + t('review_answers') + '</h3>' + sess.results.map((x, i) => '<details class="card rv ' + (x.ok ? 'ok' : 'no') + '"><summary>' + (x.ok ? '✓' : '✗') + ' ' + (i + 1) + '. ' + rich(x.q.q).replace(/<[^>]*>/g, ' ').slice(0, 110) + '…</summary><div class="qtext">' + rich(x.q.q) + '</div>' + (x.skipped ? '' : '<p><small>' + t('yourAnswer') + '</small><br>' + respText(x.q, x.resp, x.view) + '</p>') + '<p><small>' + t('correctAnswer') + '</small><br>' + answerText(x.q) + '</p><p><small>' + t('explanation') + '</small><br>' + rich(x.q.e) + '</p></details>').join('') +
+      '<div class="actions"><a class="btn" href="#/exam/' + ch.id + '">' + t('again') + '</a><a class="btn ghost" href="#/ch/' + ch.id + '">' + t('backToMap') + '</a></div></div>';
+  }
+  function viewExamIntro(id) {
+    const ch = C.chapters.find((c) => c.id === id); if (!ch) return go('#/'); setNav('home');
+    view().innerHTML = topbar(t('exam') + ' · ' + t('chapter') + ' ' + ch.no, '#/ch/' + id) + '<div class="pad"><div class="card"><h2>' + esc(ch.title) + '</h2><p>' + t('examIntro') + '</p><a class="btn" href="#/exam-run/' + id + '">' + t('examStart') + '</a></div></div>';
+  }
+  function viewReview() {
+    setNav('review'); const due = C.dueIds().length;
+    view().innerHTML = topbar(t('review')) + '<div class="pad"><div class="card"><p>' + t('reviewIntro') + '</p><h2>' + due + ' ' + t('questions') + '</h2>' + (due ? '<a class="btn" href="#/review-run">' + t('reviewStart') + '</a>' : '<p class="muted">' + t('reviewNone') + '</p>') + '</div><p class="muted center">' + Object.keys(S().cards).length + ' ' + t('cardsLearned') + '</p></div>';
+  }
+
+  // ---------- lab / me ----------
+  function viewLab(sim) {
+    setNav('lab');
+    if (!sim) {
+      view().innerHTML = topbar(t('labTitle')) + '<div class="pad"><p class="muted">' + t('labIntro') + '</p>' + [['balance', '⚖️', 'balanceD'], ['shells', '⚛️', 'shellsD'], ['collide', '💥', 'collideD']].map((x) => '<a class="card cta lab" href="#/lab/' + x[0] + '"><div class="emoji">' + x[1] + '</div><div><b>' + t(x[0]) + '</b><p>' + t(x[2]) + '</p></div></a>').join('') + '</div>';
+      return;
+    }
+    view().innerHTML = topbar(t(sim), '#/lab') + '<div class="pad" id="simhost"></div>';
+    if (window.Sims && window.Sims[sim]) { window.Sims[sim]($('#simhost'), { t, rich, lang: S().lang }); const n = C.labUsed(); if (n.length) toastAch(n); }
+  }
+  function viewMe() {
+    setNav('me'); const s = S(), acc = s.stats.answered ? Math.round(100 * s.stats.correct / s.stats.answered) : 0;
+    view().innerHTML = topbar(t('me')) + '<div class="pad"><div class="card"><div class="stats3"><div><b>' + s.stats.answered + '</b><small>' + t('answered') + '</small></div><div><b>' + acc + '%</b><small>' + t('accuracy') + '</small></div><div><b>' + s.stats.sessions + '</b><small>' + t('sessions') + '</small></div></div><div class="stats3"><div><b>' + s.xp + '</b><small>XP</small></div><div><b>' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>' + (s.streak.best || 0) + '</b><small>🔥 best</small></div></div></div>' +
+      '<h2>' + t('achievements') + '</h2><div class="ach">' + C.ACH.map((a) => '<div class="a ' + (s.ach[a[0]] ? 'on' : '') + '"><div class="ic">' + (s.ach[a[0]] ? a[1] : '🔒') + '</div><b>' + t('ach_' + a[0]) + '</b><small>' + t('ach_' + a[0] + '_d') + '</small></div>').join('') + '</div>' +
+      '<h2>' + t('settings') + '</h2><div class="card set"><div class="between"><span>' + t('language') + '</span><span class="seg"><button data-act="setlang" data-v="en" class="' + (s.lang === 'en' ? 'on' : '') + '">English</button><button data-act="setlang" data-v="ms" class="' + (s.lang === 'ms' ? 'on' : '') + '">Bahasa Melayu</button></span></div>' +
+      '<div class="between"><span>' + t('theme') + '</span><span class="seg">' + ['auto', 'light', 'dark'].map((x) => '<button data-act="settheme" data-v="' + x + '" class="' + (s.theme === x ? 'on' : '') + '">' + t('theme' + x[0].toUpperCase() + x.slice(1)) + '</button>').join('') + '</span></div>' +
+      '<label class="between"><span>' + t('openAll') + '</span><input type="checkbox" data-act="openall" ' + (s.openAll ? 'checked' : '') + '></label></div>' +
+      '<h2>' + t('backup') + '</h2><div class="card set"><div class="actions row"><button class="btn ghost" data-act="export">' + t('exportP') + '</button><label class="btn ghost">' + t('importP') + '<input type="file" accept="application/json,.json" data-act="import" hidden></label></div><button class="btn danger" data-act="reset">' + t('resetP') + '</button></div>' +
+      '<div class="card"><b>' + t('install') + '</b><p class="muted">' + t('installHint') + ' ' + t('offlineReady') + '</p>' + (deferredInstall ? '<button class="btn" data-act="install">' + t('install') + '</button>' : '') + '<p class="muted"><small>' + t('contentNote') + '</small></p></div></div>';
+  }
+
+  // ---------- events ----------
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return; const a = el.dataset.act;
+    if (a === 'lang') { S().lang = S().lang === 'en' ? 'ms' : 'en'; C.save(); applyTheme(); route(); }
+    else if (a === 'setlang') { S().lang = el.dataset.v; C.save(); applyTheme(); route(); }
+    else if (a === 'settheme') { S().theme = el.dataset.v; C.save(); applyTheme(); route(); }
+    else if (a === 'exstep') { const hid = document.querySelector('.exsteps li:not(.show)'); if (hid) hid.classList.add('show'); if (!document.querySelector('.exsteps li:not(.show)')) el.hidden = true; }
+    else if (a === 'opt') { document.querySelectorAll('.opt').forEach((b) => b.classList.remove('sel')); el.classList.add('sel'); sess.sel = el.dataset.v; }
+    else if (a === 'check') doCheck();
+    else if (a === 'next') next();
+    else if (a === 'hint') { const q = sess.qs[sess.i].q; if (q.h && sess.hint < q.h.length) { sess.hint++; let box = $('#hintbox'); if (!box) { box = document.createElement('div'); box.id = 'hintbox'; box.className = 'box key'; $('#fb').before(box); } box.innerHTML = '💡 ' + q.h.slice(0, sess.hint).map(rich).join('<br>'); if (sess.hint >= q.h.length) el.disabled = true; } }
+    else if (a === 'mv') { const v = sess.qs[sess.i].view, p = +el.dataset.p, d = +el.dataset.d, np = p + d; if (np >= 0 && np < v.order.length) { [v.order[p], v.order[np]] = [v.order[np], v.order[p]]; const q = sess.qs[sess.i].q; $('.ord').outerHTML = inputHTML(q, v).replace(/^<p[^>]*>.*?<\/p>/, ''); } }
+    else if (a === 'quit') { e.preventDefault(); stopTimer(); const s0 = sess; sess = null; if (s0 && s0.node) go('#/ch/' + C.nodeMap[s0.node.id].ch.id); else if (s0 && s0.ch) go('#/ch/' + s0.ch.id); else go('#/'); }
+    else if (a === 'export') { const b = new Blob([C.exportData()], { type: 'application/json' }); const u = URL.createObjectURL(b); const l = document.createElement('a'); l.href = u; l.download = 'kimia-t4-progress-' + C.dayKey() + '.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); toast(t('exported')); }
+    else if (a === 'reset') { if (confirm(t('confirmReset'))) { C.reset(); applyTheme(); route(); } }
+    else if (a === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall = null; }
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    if (el.dataset.act === 'openall') { S().openAll = el.checked; C.save(); }
+    else if (el.dataset.act === 'import') { const f = el.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { if (C.importData(String(r.result))) { applyTheme(); toast(t('imported')); route(); } else toast(t('importFail')); }; r.readAsText(f); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && sess && e.target.id === 'ans') { e.preventDefault(); sess.checked ? next() : doCheck(); } });
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+
+  // ---------- router ----------
+  function route() {
+    stopTimer(); const h = (location.hash || '#/').replace(/^#/, ''), p = h.split('/').filter(Boolean);
+    window.scrollTo(0, 0); applyTheme();
+    const leavingSession = !(p[0] === 'practice' || p[0] === 'skip' || p[0] === 'review-run' || p[0] === 'exam-run'); if (leavingSession) sess = null;
+    const [a, b] = p;
+    if (!a) return viewHome();
+    if (a === 'ch') return viewChapter(b);
+    if (a === 'node') return viewNode(b);
+    if (a === 'practice' || a === 'skip') { const m = C.nodeMap[b]; if (!m || !C.nodeUnlocked(b)) return go('#/'); return startSession(a === 'skip' ? 'skip' : 'node', C.pickQuestions(m.node, a === 'skip' ? 5 : 6, a === 'skip' ? 'skip' : ''), { node: m.node }); }
+    if (a === 'review') return viewReview();
+    if (a === 'review-run') { const qs = C.reviewQuestions(8); if (!qs.length) return go('#/review'); return startSession('review', qs, {}); }
+    if (a === 'exam') return viewExamIntro(b);
+    if (a === 'exam-run') { const ch = C.chapters.find((c) => c.id === b); if (!ch) return go('#/'); return startSession('exam', C.examQuestions(ch, 10), { ch }); }
+    if (a === 'lab') return viewLab(b);
+    if (a === 'me') return viewMe();
+    viewHome();
+  }
+  window.addEventListener('hashchange', route);
+  window.addEventListener('DOMContentLoaded', () => { applyTheme(); route(); });
+  window.UI = { route, t };
+})();

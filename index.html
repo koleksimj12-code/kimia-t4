@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kimia T4 – Form 4 Chemistry (KSSM)</title>
+<meta name="description" content="Free gamified Form 4 Chemistry (KSSM) learning in Bahasa Melayu.">
+<meta name="theme-color" content="#1F3A5F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kimia T4">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app"><main id="view" aria-live="polite"></main></div>
+<nav id="nav" aria-label="Main">
+  <a href="#/" data-n="home" data-k="home"><i>🏠</i><span>Home</span></a>
+  <a href="#/review" data-n="review" data-k="review"><i>🧠</i><span>Review</span></a>
+  <a href="#/lab" data-n="lab" data-k="lab"><i>🧪</i><span>Lab</span></a>
+  <a href="#/me" data-n="me" data-k="me"><i>👤</i><span>Me</span></a>
+</nav>
+<noscript>This app needs JavaScript. / Aplikasi ini memerlukan JavaScript.</noscript>
+<!-- content (Bahasa Melayu) -->
+<script>window.KIMIA = { chapters: {} };</script>
+<script src="content/bab1.js"></script>
+<script src="content/bab2.js"></script>
+<script src="content/bab3.js"></script><script src="content/bab3b.js"></script><script src="content/bab3c.js"></script>
+<script src="content/bab4.js"></script><script src="content/bab4b.js"></script>
+<script src="content/bab5.js"></script><script src="content/bab5b.js"></script>
+<script src="content/bab6.js"></script><script src="content/bab6b.js"></script>
+<script src="content/bab7.js"></script>
+<script src="content/bab8.js"></script>
+<!-- app -->
+<script src="js/i18n.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sims.js"></script>
+<script src="js/ui.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
