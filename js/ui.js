@@ -17,7 +17,7 @@
   function toast(html) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html; document.body.appendChild(el); setTimeout(() => el.classList.add('show'), 20); setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3600); }
   function toastAch(ids) { ids.forEach((id, i) => { const a = C.ACH.find((x) => x[0] === id); setTimeout(() => toast('<b>' + a[1] + ' ' + t('unlockedAch') + '</b><br>' + t('ach_' + id)), i * 900); }); }
   function applyTheme() { const th = S().theme; if (th === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th); document.documentElement.lang = S().lang; }
-  const THEME = { 1: ['🔬', '#14958a', '#2a6fdb'], 2: ['⚛️', '#2f6fed', '#6a4fd6'], 3: ['🧮', '#7b4fd0', '#d04f9a'], 4: ['📊', '#e8762b', '#d9a400'], 5: ['🔗', '#d6416a', '#e8762b'], 6: ['🧫', '#1f9d57', '#14958a'], 7: ['⏱️', '#d68a00', '#e8562b'], 8: ['🏭', '#4a66d6', '#14958a'] };
+  const THEME = { 1: ['🔬', '#0f766e', '#0f766e'], 2: ['⚛️', '#1d5fa8', '#1d5fa8'], 3: ['🧮', '#4f46a5', '#4f46a5'], 4: ['📊', '#a85a0b', '#a85a0b'], 5: ['🔗', '#a8264f', '#a8264f'], 6: ['🧫', '#237a45', '#237a45'], 7: ['⏱️', '#b4470f', '#b4470f'], 8: ['🏭', '#2f4a82', '#2f4a82'] };
   const SV = (p) => '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
   const ART = {
     1: SV('<path d="M46 14h28M52 14v32L24 98a10 10 0 0 0 9 14h54a10 10 0 0 0 9-14L68 46V14"/><path d="M36 80h48"/><circle cx="60" cy="92" r="4"/><circle cx="74" cy="72" r="3"/>'),
@@ -38,13 +38,21 @@
   function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
 
   // ---------- blocks ----------
+  const ABBR = /(?:\b(?:cth|mis|dll|spt|bil|no|rajah|jadual|ms|dr|vs|ig|iaitu)|\b[A-Za-z])\.$/i;
+  function sentences(h) {
+    const parts = String(h).split(/(?<=[.!?])\s+(?=[A-Z0-9(\[<])/), out = [];
+    parts.forEach((x) => { if (out.length && ABBR.test(out[out.length - 1])) out[out.length - 1] += ' ' + x; else out.push(x); });
+    return out.filter((x) => x.trim());
+  }
+  function asPoints(h, min) { const ss = sentences(h); return ss.length >= min ? '<ul class="pts">' + ss.map((x) => '<li>' + rich(x) + '</li>').join('') + '</ul>' : null; }
+
   function blocks(list, nodeId) {
     return list.map((b) => {
       switch (b.t) {
-        case 'p': return '<p>' + rich(b.h) + '</p>';
+        case 'p': return asPoints(b.h, 2) || '<p>' + rich(b.h) + '</p>';
         case 'h': return '<h3>' + rich(b.h) + '</h3>';
-        case 'key': return '<div class="box key"><b>💡 ' + t('keyIdea') + '</b><div>' + rich(b.h) + '</div></div>';
-        case 'warn': return '<div class="box warn"><b>⚠️ ' + t('commonMistake') + '</b><div>' + rich(b.h) + '</div></div>';
+        case 'key': return '<div class="box key"><b>💡 ' + t('keyIdea') + '</b><div>' + (asPoints(b.h, 3) || rich(b.h)) + '</div></div>';
+        case 'warn': return '<div class="box warn"><b>⚠️ ' + t('commonMistake') + '</b><div>' + (asPoints(b.h, 3) || rich(b.h)) + '</div></div>';
         case 'list': return '<ul>' + b.items.map((i) => '<li>' + rich(i) + '</li>').join('') + '</ul>';
         case 'steps': return '<ol>' + b.items.map((i) => '<li>' + rich(i) + '</li>').join('') + '</ol>';
         case 'table': return '<div class="tw"><table><thead><tr>' + b.head.map((h) => '<th>' + rich(h) + '</th>').join('') + '</tr></thead><tbody>' + b.rows.map((r) => '<tr>' + r.map((c) => '<td>' + rich(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
@@ -59,7 +67,7 @@
     setNav('home'); accent(null); const s = S(), lv = C.levelOf(s.xp), lo = C.levelFloor(lv), hi = C.levelFloor(lv + 1);
     const due = C.dueIds().length, today = C.todayCount();
     const cont = s.last && C.nodeMap[s.last] ? s.last : C.chapters[0].nodes[0].id, cm = C.nodeMap[cont];
-    view().innerHTML = '<header class="top home"><div><h1>⚗️ ' + t('appName') + '</h1><p class="sub">' + t('tagline') + '</p></div><button class="chip" data-act="lang">' + (s.lang === 'en' ? 'MS' : 'EN') + '</button></header>' +
+    view().innerHTML = '<header class="top home"><div class="logo">' + ART[2] + '</div><div class="grow"><h1>' + t('appName') + '</h1><p class="sub">' + t('tagline') + '</p></div><button class="chip sm" data-act="lang">' + (s.lang === 'en' ? 'MS' : 'EN') + '</button></header>' +
       '<section class="card hero"><div class="heroart">' + ART[2] + '</div><div class="row"><div class="lvl"><small>' + t('level') + '</small><b>' + lv + '</b></div><div class="grow"><div class="between"><span>' + s.xp + ' XP</span><span>' + (hi - s.xp) + ' → ' + (lv + 1) + '</span></div>' + bar(100 * (s.xp - lo) / (hi - lo), 'light') + '</div></div>' +
       '<div class="stats3"><div><b>🔥 ' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>🎯 ' + Math.min(today, GOAL) + '/' + GOAL + '</b><small>' + t('dailyGoal') + '</small></div><div><b>🧠 ' + Object.keys(s.cards).length + '</b><small>' + t('cardsLearned') + '</small></div></div>' + bar(100 * today / GOAL, 'light') + '</section>' +
       '<a class="card cta go1" style="' + chs(cm.ch) + '" href="#/node/' + cont + '"><div class="ctaic">' + ico(cm.ch) + '</div><div class="grow"><small>' + (s.last ? t('pickUp') : t('noProgress')) + '</small><b>' + rich(cm.node.title) + '</b><span class="go">' + t('continue') + ' ›</span></div></a>' +

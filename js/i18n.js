@@ -1,7 +1,7 @@
 // UI strings only. All learning content stays in Bahasa Melayu (content/*.js).
 window.I18N = {
   en: {
-    appName: 'Kimia T4', tagline: 'Form 4 Chemistry (KSSM) – learn, practise, master',
+    appName: 'Kimia T4', tagline: 'Form 4 Chemistry · KSSM',
     home: 'Home', review: 'Review', lab: 'Lab', me: 'Me', chapters: 'Chapters', chapter: 'Chapter',
     continue: 'Continue', start: 'Start', startPractice: 'Start practice', study: 'Study', practise: 'Practise', back: 'Back',
     nodes: 'topics', questions: 'questions', min: 'min', level: 'Level', streak: 'day streak', today: 'Today', dailyGoal: 'Daily goal',
@@ -32,7 +32,7 @@ window.I18N = {
     dayShort: 'd', question: 'Question', of: 'of'
   },
   ms: {
-    appName: 'Kimia T4', tagline: 'Kimia Tingkatan 4 (KSSM) – belajar, latih, kuasai',
+    appName: 'Kimia T4', tagline: 'Kimia Tingkatan 4 · KSSM',
     home: 'Utama', review: 'Ulang kaji', lab: 'Makmal', me: 'Saya', chapters: 'Bab', chapter: 'Bab',
     continue: 'Teruskan', start: 'Mula', startPractice: 'Mula latihan', study: 'Belajar', practise: 'Latihan', back: 'Kembali',
     nodes: 'topik', questions: 'soalan', min: 'min', level: 'Tahap', streak: 'hari berturut-turut', today: 'Hari ini', dailyGoal: 'Sasaran harian',

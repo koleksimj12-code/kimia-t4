@@ -92,3 +92,20 @@ body{background:var(--bg) radial-gradient(1200px 380px at 100% -60px,rgba(42,157
 .ach .a.on{background:linear-gradient(135deg,rgba(224,161,0,.18),transparent)}
 #nav a.on i{transform:translateY(-1px) scale(1.12)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#fff}}
+
+/* ---- v3: solid professional colours, compact header, point form ---- */
+.hero{background:#1f3a5f;box-shadow:0 4px 14px rgba(31,58,95,.22)}
+.banner{background:var(--ac)}.banner .art{opacity:.14}
+.chno,.ctaic,.lab .emoji,.lab:nth-of-type(2) .emoji,.lab:nth-of-type(3) .emoji{background:var(--ac,#1f3a5f);box-shadow:none}
+.lab .emoji{background:#1f3a5f}.lab:nth-of-type(2) .emoji{background:#4f46a5}.lab:nth-of-type(3) .emoji{background:#a85a0b}
+.cta.review{--ac:#a85a0b;--ac2:#a85a0b}
+.bar.ac i{background:var(--ac)}
+body{background:var(--bg)}
+.top.home{padding:10px 14px 8px;gap:10px;align-items:center}
+.top.home h1{font-size:1.1rem;line-height:1.15;margin:0}.top.home .sub{font-size:.72rem;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.top.home .grow{min-width:0}
+.logo{width:34px;height:34px;flex:none;border-radius:10px;background:#1f3a5f;color:#fff;display:flex;align-items:center;justify-content:center}.logo svg{width:22px;height:22px}
+.chip.sm{padding:4px 10px;font-size:.75rem;min-height:0}
+.hero{margin-top:4px}
+ul.pts{margin:8px 0;padding-left:20px}ul.pts li{margin:6px 0;padding-left:2px}ul.pts li::marker{color:var(--ac,var(--pri))}
+.box ul.pts{margin:6px 0 0}
