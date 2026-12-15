@@ -53,3 +53,42 @@ canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-
 .nuc{display:inline-flex;align-items:center;vertical-align:middle}.nuc-s{display:inline-flex;flex-direction:column;font-size:.68em;line-height:1.05;text-align:right;margin-right:.1em;font-style:normal}.nuc-s i{font-style:normal}
 @media (min-width:700px){body{font-size:17px}.chapters{display:grid;grid-template-columns:1fr 1fr}.chapters .card{margin:8px 16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* ---- v2: colour, icons, illustrations; reading never blocked ---- */
+:root{--ac:var(--pri);--ac2:var(--teal)}
+#rp{position:fixed;top:0;left:0;height:3px;width:0;background:var(--ac);z-index:30;transition:width .1s}
+body{background:var(--bg) radial-gradient(1200px 380px at 100% -60px,rgba(42,157,143,.10),transparent 60%) no-repeat}
+.bar i{background:var(--ac,var(--pri))}.bar.ac i{background:linear-gradient(90deg,var(--ac),var(--ac2))}.bar.gold i{background:var(--gold)}
+.bar.light{background:rgba(255,255,255,.25)}.bar.light i{background:#fff}
+/* home hero */
+.hero{position:relative;overflow:hidden;border:0;color:#fff;background:linear-gradient(135deg,#1F3A5F 0%,#25618a 55%,#2A9D8F 100%);box-shadow:0 8px 24px rgba(31,58,95,.28)}
+.hero small,.hero .stats3 small{color:rgba(255,255,255,.82)}.hero .lvl{background:#fff;color:#1F3A5F}.hero .lvl small{color:#1F3A5F}
+.heroart{position:absolute;right:-26px;top:-26px;width:150px;height:150px;color:#fff;opacity:.13;pointer-events:none}.hero>*:not(.heroart){position:relative}
+/* chapter cards + ctas */
+.chapters .ch{position:relative;border-left:5px solid var(--ac);align-items:center}
+.chno{width:48px;height:48px;border-radius:14px;font-size:1.6rem;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.bno{display:block;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);font-size:.68rem}
+.cta{display:flex;gap:14px;align-items:center}.ctaic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex:none;background:linear-gradient(135deg,var(--ac,var(--pri)),var(--ac2,var(--teal)));color:#fff}
+.cta .go{color:var(--ac,var(--pri))}.cta.review{--ac:#e8762b;--ac2:#d9a400;border-color:var(--line);border-left:5px solid #e8762b}.cta.go1{border-left:5px solid var(--ac)}.cta.exam{border-left:5px solid var(--ac);border-style:solid}
+/* banners */
+.banner{position:relative;overflow:hidden;margin:0;padding:22px 18px 20px;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.banner .art{position:absolute;right:-14px;bottom:-18px;width:150px;height:150px;opacity:.2;color:#fff;pointer-events:none}.banner .art svg{width:100%;height:100%}
+.banner .bt{position:relative;max-width:78%}.banner small{display:block;color:rgba(255,255,255,.88);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.72rem}.banner h2{margin:4px 0 0;font-size:1.35rem;color:#fff}.banner p{margin:6px 0 0;color:rgba(255,255,255,.92);font-size:.92rem}
+.bprog{height:6px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:12px;overflow:hidden}.bprog i{display:block;height:100%;background:#fff;border-radius:99px}
+.top .chip.pr{background:var(--ac);color:#fff;border-color:transparent;padding:6px 12px;font-size:.85rem;white-space:nowrap}
+/* map nodes in chapter colour */
+.node .dot{border-color:var(--ac);color:var(--ac)}.node.lFamiliar .dot{background:var(--ac);border-color:var(--ac);color:#fff}.node.lMastered .dot{background:var(--gold);border-color:var(--gold)}
+.node:not(.lock):hover{border-color:var(--ac)}
+/* lesson blocks */
+.goals{background:linear-gradient(135deg,rgba(120,140,170,.10),rgba(120,140,170,.04));border:1px solid var(--line);border-left:5px solid var(--ac);border-radius:var(--r)}
+.learn h3{color:var(--ac)}.learn .box.key{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card))}.learn .box.key>b{color:var(--ac)}
+.learn th{background:var(--ac);color:#fff}.learn .ex{border-color:var(--ac);border-top-width:4px}.learn .exh{color:var(--ac);display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.learn figure img{box-shadow:var(--shadow)}.endcta{margin:22px 0 8px;border-top:4px solid var(--ac)}
+.learn p:first-of-type{font-size:1.06rem}
+/* quiz in chapter colour */
+.opt.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card))}.btn{background:var(--ac,var(--pri));color:#fff}.btn.ghost{background:transparent;color:var(--ac,var(--pri));border-color:var(--ac,var(--pri))}.btn.danger{background:transparent;color:var(--no)}
+.seg button.on{background:var(--pri)}
+.lab .emoji{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a6fdb,#2A9D8F);color:#fff}
+.lab:nth-of-type(2) .emoji{background:linear-gradient(135deg,#7b4fd0,#d04f9a)}.lab:nth-of-type(3) .emoji{background:linear-gradient(135deg,#e8762b,#d9a400)}
+.ach .a.on{background:linear-gradient(135deg,rgba(224,161,0,.18),transparent)}
+#nav a.on i{transform:translateY(-1px) scale(1.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#fff}}

@@ -17,7 +17,23 @@
   function toast(html) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html; document.body.appendChild(el); setTimeout(() => el.classList.add('show'), 20); setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3600); }
   function toastAch(ids) { ids.forEach((id, i) => { const a = C.ACH.find((x) => x[0] === id); setTimeout(() => toast('<b>' + a[1] + ' ' + t('unlockedAch') + '</b><br>' + t('ach_' + id)), i * 900); }); }
   function applyTheme() { const th = S().theme; if (th === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th); document.documentElement.lang = S().lang; }
-  function topbar(title, back) { return '<header class="top">' + (back ? '<a class="back" href="' + back + '" aria-label="' + t('back') + '">‹</a>' : '') + '<h1>' + title + '</h1></header>'; }
+  const THEME = { 1: ['🔬', '#14958a', '#2a6fdb'], 2: ['⚛️', '#2f6fed', '#6a4fd6'], 3: ['🧮', '#7b4fd0', '#d04f9a'], 4: ['📊', '#e8762b', '#d9a400'], 5: ['🔗', '#d6416a', '#e8762b'], 6: ['🧫', '#1f9d57', '#14958a'], 7: ['⏱️', '#d68a00', '#e8562b'], 8: ['🏭', '#4a66d6', '#14958a'] };
+  const SV = (p) => '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  const ART = {
+    1: SV('<path d="M46 14h28M52 14v32L24 98a10 10 0 0 0 9 14h54a10 10 0 0 0 9-14L68 46V14"/><path d="M36 80h48"/><circle cx="60" cy="92" r="4"/><circle cx="74" cy="72" r="3"/>'),
+    2: SV('<ellipse cx="60" cy="60" rx="50" ry="20"/><ellipse cx="60" cy="60" rx="50" ry="20" transform="rotate(60 60 60)"/><ellipse cx="60" cy="60" rx="50" ry="20" transform="rotate(120 60 60)"/><circle cx="60" cy="60" r="7" fill="currentColor"/>'),
+    3: SV('<path d="M60 20v76M30 96h60M24 40h72M24 40l-14 34a14 14 0 0 0 28 0zM96 40l-14 34a14 14 0 0 0 28 0z"/>'),
+    4: SV('<rect x="14" y="14" width="22" height="22"/><rect x="44" y="14" width="22" height="22"/><rect x="74" y="14" width="22" height="22"/><rect x="14" y="44" width="22" height="22"/><rect x="44" y="44" width="22" height="22"/><rect x="74" y="44" width="22" height="22"/><rect x="14" y="74" width="22" height="22"/><rect x="44" y="74" width="22" height="22"/><rect x="74" y="74" width="22" height="22"/>'),
+    5: SV('<circle cx="34" cy="60" r="20"/><circle cx="86" cy="60" r="20"/><path d="M54 60h12"/><circle cx="60" cy="26" r="8"/><path d="M52 32l-12 10M68 32l12 10"/>'),
+    6: SV('<path d="M60 12S28 52 28 76a32 32 0 0 0 64 0C92 52 60 12 60 12z"/><path d="M40 78a20 20 0 0 0 20 20"/>'),
+    7: SV('<circle cx="60" cy="62" r="42"/><path d="M60 34v28l20 14M50 10h20"/>'),
+    8: SV('<path d="M60 10l40 23v46l-40 23-40-23V33z"/><path d="M60 10v46M20 33l40 23 40-23M60 56v46"/>')
+  };
+  const chs = (ch) => { const th = THEME[ch.no] || THEME[1]; return '--ac:' + th[1] + ';--ac2:' + th[2] + ';'; };
+  const ico = (ch) => (THEME[ch.no] || THEME[1])[0];
+  function banner(ch, sub, title, extra) { return '<div class="banner" style="' + chs(ch) + '"><div class="art">' + (ART[ch.no] || '') + '</div><div class="bt"><small>' + sub + '</small><h2>' + title + '</h2>' + (extra || '') + '</div></div>'; }
+  function accent(ch) { const r = document.documentElement.style; if (ch) { r.setProperty('--ac', (THEME[ch.no] || THEME[1])[1]); } else r.removeProperty('--ac'); }
+  function topbar(title, back, right) { return '<header class="top">' + (back ? '<a class="back" href="' + back + '" aria-label="' + t('back') + '">‹</a>' : '') + '<h1>' + title + '</h1>' + (right || '') + '</header>'; }
   function setNav(active) { document.querySelectorAll('#nav a').forEach((a) => { a.classList.toggle('on', a.dataset.n === active); const k = a.dataset.k; a.querySelector('span').textContent = t(k); }); }
   function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
 
@@ -27,8 +43,8 @@
       switch (b.t) {
         case 'p': return '<p>' + rich(b.h) + '</p>';
         case 'h': return '<h3>' + rich(b.h) + '</h3>';
-        case 'key': return '<div class="box key"><b>' + t('keyIdea') + '</b><div>' + rich(b.h) + '</div></div>';
-        case 'warn': return '<div class="box warn"><b>' + t('commonMistake') + '</b><div>' + rich(b.h) + '</div></div>';
+        case 'key': return '<div class="box key"><b>💡 ' + t('keyIdea') + '</b><div>' + rich(b.h) + '</div></div>';
+        case 'warn': return '<div class="box warn"><b>⚠️ ' + t('commonMistake') + '</b><div>' + rich(b.h) + '</div></div>';
         case 'list': return '<ul>' + b.items.map((i) => '<li>' + rich(i) + '</li>').join('') + '</ul>';
         case 'steps': return '<ol>' + b.items.map((i) => '<li>' + rich(i) + '</li>').join('') + '</ol>';
         case 'table': return '<div class="tw"><table><thead><tr>' + b.head.map((h) => '<th>' + rich(h) + '</th>').join('') + '</tr></thead><tbody>' + b.rows.map((r) => '<tr>' + r.map((c) => '<td>' + rich(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
@@ -40,35 +56,35 @@
 
   // ---------- views ----------
   function viewHome() {
-    setNav('home'); const s = S(), lv = C.levelOf(s.xp), lo = C.levelFloor(lv), hi = C.levelFloor(lv + 1);
+    setNav('home'); accent(null); const s = S(), lv = C.levelOf(s.xp), lo = C.levelFloor(lv), hi = C.levelFloor(lv + 1);
     const due = C.dueIds().length, today = C.todayCount();
-    let cont = s.last && C.nodeMap[s.last] ? s.last : C.chapters[0].nodes[0].id;
-    const cm = C.nodeMap[cont];
-    view().innerHTML = '<header class="top home"><div><h1>' + t('appName') + '</h1><p class="sub">' + t('tagline') + '</p></div><button class="chip" data-act="lang">' + (s.lang === 'en' ? 'MS' : 'EN') + '</button></header>' +
-      '<section class="card hero"><div class="row"><div class="lvl"><small>' + t('level') + '</small><b>' + lv + '</b></div><div class="grow"><div class="between"><span>' + s.xp + ' XP</span><span>' + (hi - s.xp) + ' → ' + (lv + 1) + '</span></div>' + bar(100 * (s.xp - lo) / (hi - lo)) + '</div></div>' +
-      '<div class="stats3"><div><b>🔥 ' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>' + Math.min(today, GOAL) + '/' + GOAL + '</b><small>' + t('dailyGoal') + '</small></div><div><b>' + Object.keys(s.cards).length + '</b><small>' + t('cardsLearned') + '</small></div></div>' + bar(100 * today / GOAL, 'teal') + '</section>' +
-      '<a class="card cta" href="#/node/' + cont + '"><small>' + (s.last ? t('pickUp') : t('noProgress')) + '</small><b>' + esc(cm.node.title.replace(/<[^>]*>/g, '')) + '</b><span class="go">' + t('continue') + ' ›</span></a>' +
-      (due ? '<a class="card cta review" href="#/review"><small>' + t('reviewDue') + '</small><b>' + due + ' ' + t('questions') + '</b><span class="go">' + t('reviewStart') + ' ›</span></a>' : '') +
-      '<h2>' + t('chapters') + '</h2><div class="chapters">' + C.chapters.map((ch) => { const p = C.chapterProgress(ch); return '<a class="card ch" href="#/ch/' + ch.id + '"><div class="chno">' + ch.no + '</div><div class="grow"><b>' + esc(ch.title) + '</b><p>' + esc(ch.blurb) + '</p>' + bar(p.pct) + '<small>' + p.done + '/' + p.total + ' ' + t('nodeDone') + '</small></div></a>'; }).join('') + '</div>';
+    const cont = s.last && C.nodeMap[s.last] ? s.last : C.chapters[0].nodes[0].id, cm = C.nodeMap[cont];
+    view().innerHTML = '<header class="top home"><div><h1>⚗️ ' + t('appName') + '</h1><p class="sub">' + t('tagline') + '</p></div><button class="chip" data-act="lang">' + (s.lang === 'en' ? 'MS' : 'EN') + '</button></header>' +
+      '<section class="card hero"><div class="heroart">' + ART[2] + '</div><div class="row"><div class="lvl"><small>' + t('level') + '</small><b>' + lv + '</b></div><div class="grow"><div class="between"><span>' + s.xp + ' XP</span><span>' + (hi - s.xp) + ' → ' + (lv + 1) + '</span></div>' + bar(100 * (s.xp - lo) / (hi - lo), 'light') + '</div></div>' +
+      '<div class="stats3"><div><b>🔥 ' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>🎯 ' + Math.min(today, GOAL) + '/' + GOAL + '</b><small>' + t('dailyGoal') + '</small></div><div><b>🧠 ' + Object.keys(s.cards).length + '</b><small>' + t('cardsLearned') + '</small></div></div>' + bar(100 * today / GOAL, 'light') + '</section>' +
+      '<a class="card cta go1" style="' + chs(cm.ch) + '" href="#/node/' + cont + '"><div class="ctaic">' + ico(cm.ch) + '</div><div class="grow"><small>' + (s.last ? t('pickUp') : t('noProgress')) + '</small><b>' + rich(cm.node.title) + '</b><span class="go">' + t('continue') + ' ›</span></div></a>' +
+      (due ? '<a class="card cta review" href="#/review"><div class="ctaic">🧠</div><div class="grow"><small>' + t('reviewDue') + '</small><b>' + due + ' ' + t('questions') + '</b><span class="go">' + t('reviewStart') + ' ›</span></div></a>' : '') +
+      '<h2>' + t('chapters') + '</h2><div class="chapters">' + C.chapters.map((ch) => { const p = C.chapterProgress(ch); return '<a class="card ch" style="' + chs(ch) + '" href="#/ch/' + ch.id + '"><div class="chno">' + ico(ch) + '</div><div class="grow"><small class="bno">' + t('chapter') + ' ' + ch.no + '</small><b>' + esc(ch.title) + '</b><p>' + esc(ch.blurb) + '</p>' + bar(p.pct, 'ac') + '<small>' + p.done + '/' + p.total + ' ' + t('nodeDone') + '</small></div></a>'; }).join('') + '</div>';
   }
 
   function viewChapter(id) {
-    const ch = C.chapters.find((c) => c.id === id); if (!ch) return go('#/'); setNav('home');
-    const ex = S().exams[ch.id];
-    view().innerHTML = topbar(t('chapter') + ' ' + ch.no, '#/') + '<div class="pad"><h2 class="ctitle">' + esc(ch.title) + '</h2><p class="muted">' + esc(ch.blurb) + '</p>' +
-      '<div class="path">' + ch.nodes.map((n, i) => { const st = C.nodeState(n.id), un = C.nodeUnlocked(n.id); return '<a class="node ' + (un ? '' : 'lock') + ' ' + st.level + '" href="' + (un ? '#/node/' + n.id : '#/node/' + n.id) + '"><div class="dot">' + (un ? (st.level === 'lMastered' ? '★' : i + 1) : '🔒') + '</div><div class="grow"><b>' + rich(n.title) + '</b><small>' + n.minutes + ' ' + t('min') + ' · ' + n.questions.length + ' ' + t('questions') + '</small>' + (un ? bar(st.strength, st.level === 'lMastered' ? 'gold' : '') : '<small>' + t('lockedHint') + '</small>') + '</div>' + (un ? pill(st.level) : '') + '</a>'; }).join('') + '</div>' +
-      '<a class="card cta exam" href="#/exam/' + ch.id + '"><small>' + t('exam') + (ex ? ' · ' + t('bestScore') + ' ' + ex.best + '%' : '') + '</small><b>' + t('examStart') + '</b><span class="go">›</span></a></div>';
+    const ch = C.chapters.find((c) => c.id === id); if (!ch) return go('#/'); setNav('home'); accent(ch);
+    const ex = S().exams[ch.id], p = C.chapterProgress(ch);
+    view().innerHTML = topbar(t('chapter') + ' ' + ch.no, '#/') + banner(ch, t('chapter') + ' ' + ch.no, esc(ch.title), '<p>' + esc(ch.blurb) + '</p><div class="bprog"><i style="width:' + p.pct + '%"></i></div>') + '<div class="pad">' +
+      '<div class="path" style="' + chs(ch) + '">' + ch.nodes.map((n, i) => { const st = C.nodeState(n.id), un = C.nodeUnlocked(n.id); return '<a class="node ' + (un ? '' : 'lock') + ' ' + st.level + '" href="#/node/' + n.id + '"><div class="dot">' + (un ? (st.level === 'lMastered' ? '★' : i + 1) : '🔒') + '</div><div class="grow"><b>' + rich(n.title) + '</b><small>' + n.minutes + ' ' + t('min') + ' · ' + n.questions.length + ' ' + t('questions') + '</small>' + (un ? bar(st.strength, st.level === 'lMastered' ? 'gold' : 'ac') : '<small>' + t('lockedHint') + '</small>') + '</div>' + (un ? pill(st.level) : '') + '</a>'; }).join('') + '</div>' +
+      '<a class="card cta exam" style="' + chs(ch) + '" href="#/exam/' + ch.id + '"><div class="ctaic">🎓</div><div class="grow"><small>' + t('exam') + (ex ? ' · ' + t('bestScore') + ' ' + ex.best + '%' : '') + '</small><b>' + t('examStart') + '</b><span class="go">›</span></div></a></div>';
   }
 
   function viewNode(id) {
-    const m = C.nodeMap[id]; if (!m) return go('#/'); setNav('home'); const n = m.node, st = C.nodeState(id), un = C.nodeUnlocked(id);
+    const m = C.nodeMap[id]; if (!m) return go('#/'); setNav('home'); accent(m.ch); const n = m.node, st = C.nodeState(id), un = C.nodeUnlocked(id);
     if (!un) { view().innerHTML = topbar(rich(n.title), '#/ch/' + m.ch.id) + '<div class="pad"><div class="card"><h2>🔒 ' + t('locked') + '</h2><p>' + t('lockedHint') + '</p><a class="btn" href="#/ch/' + m.ch.id + '">' + t('back') + '</a></div></div>'; return; }
     const ex = n.example, next = m.ch.nodes[m.idx + 1];
-    view().innerHTML = topbar(esc(m.ch.no + '.' + (m.idx + 1)) + ' · ' + rich(n.title), '#/ch/' + m.ch.id) + '<article class="pad learn">' +
-      '<div class="goals"><b>' + t('goals') + '</b><ul>' + n.goals.map((g) => '<li>' + rich(g) + '</li>').join('') + '</ul></div>' + blocks(n.learn, id) +
-      '<div class="card ex"><b>' + t('example') + '</b><h3>' + rich(ex.title) + '</h3><p>' + rich(ex.problem) + '</p><ol class="exsteps">' + ex.steps.map((s, i) => '<li class="' + (i === 0 ? 'show' : '') + '">' + rich(s) + '</li>').join('') + '</ol><button class="btn ghost" data-act="exstep">' + t('next') + '</button></div>' +
-      '<div class="sticky"><div class="between">' + pill(st.level) + '<span>' + t('mastery') + ' ' + st.strength + '%</span></div>' + bar(st.strength) +
-      '<a class="btn" href="#/practice/' + id + '">' + t('startPractice') + '</a>' + (st.sessions === 0 ? '<a class="btn ghost" href="#/skip/' + id + '">' + t('skipTest') + '</a><small class="muted">' + t('skipTestHint') + '</small>' : '') + (st.strength >= 60 && next ? '<a class="btn ghost" href="#/node/' + next.id + '">' + t('nextTopic') + ' ›</a>' : '') + '</div></article>';
+    view().innerHTML = '<header class="top"><a class="back" href="#/ch/' + m.ch.id + '" aria-label="' + t('back') + '">‹</a><h1>' + ico(m.ch) + ' ' + m.ch.no + '.' + (m.idx + 1) + '</h1><a class="chip pr" href="#/practice/' + id + '">✏️ ' + t('practise') + '</a></header>' +
+      banner(m.ch, t('chapter') + ' ' + m.ch.no + ' · ' + n.minutes + ' ' + t('min'), rich(n.title)) + '<article class="pad learn" style="' + chs(m.ch) + '">' +
+      '<div class="goals"><b>🎯 ' + t('goals') + '</b><ul>' + n.goals.map((g) => '<li>' + rich(g) + '</li>').join('') + '</ul></div>' + blocks(n.learn, id) +
+      '<div class="card ex"><b class="exh">🧪 ' + t('example') + '</b><h3>' + rich(ex.title) + '</h3><p>' + rich(ex.problem) + '</p><ol class="exsteps">' + ex.steps.map((s2, i) => '<li class="' + (i === 0 ? 'show' : '') + '">' + rich(s2) + '</li>').join('') + '</ol><button class="btn ghost" data-act="exstep">' + t('next') + '</button></div>' +
+      '<div class="card endcta"><div class="between">' + pill(st.level) + '<span>' + t('mastery') + ' ' + st.strength + '%</span></div>' + bar(st.strength, 'ac') +
+      '<a class="btn" href="#/practice/' + id + '">✏️ ' + t('startPractice') + '</a>' + (st.sessions === 0 ? '<a class="btn ghost" href="#/skip/' + id + '">' + t('skipTest') + '</a><small class="muted">' + t('skipTestHint') + '</small>' : '') + (st.strength >= 60 && next ? '<a class="btn ghost" href="#/node/' + next.id + '">' + t('nextTopic') + ' ›</a>' : '') + '</div></article>';
   }
 
   // ---------- sessions ----------
@@ -232,21 +248,22 @@
   // ---------- router ----------
   function route() {
     stopTimer(); const h = (location.hash || '#/').replace(/^#/, ''), p = h.split('/').filter(Boolean);
-    window.scrollTo(0, 0); applyTheme();
+    window.scrollTo(0, 0); applyTheme(); if (!['ch','node','practice','skip','exam','exam-run'].includes(p[0])) accent(null); const rp = $('#rp'); if (rp) rp.style.width = '0';
     const leavingSession = !(p[0] === 'practice' || p[0] === 'skip' || p[0] === 'review-run' || p[0] === 'exam-run'); if (leavingSession) sess = null;
     const [a, b] = p;
     if (!a) return viewHome();
     if (a === 'ch') return viewChapter(b);
     if (a === 'node') return viewNode(b);
-    if (a === 'practice' || a === 'skip') { const m = C.nodeMap[b]; if (!m || !C.nodeUnlocked(b)) return go('#/'); return startSession(a === 'skip' ? 'skip' : 'node', C.pickQuestions(m.node, a === 'skip' ? 5 : 6, a === 'skip' ? 'skip' : ''), { node: m.node }); }
+    if (a === 'practice' || a === 'skip') { const m = C.nodeMap[b]; if (!m || !C.nodeUnlocked(b)) return go('#/'); accent(m.ch); return startSession(a === 'skip' ? 'skip' : 'node', C.pickQuestions(m.node, a === 'skip' ? 5 : 6, a === 'skip' ? 'skip' : ''), { node: m.node }); }
     if (a === 'review') return viewReview();
     if (a === 'review-run') { const qs = C.reviewQuestions(8); if (!qs.length) return go('#/review'); return startSession('review', qs, {}); }
     if (a === 'exam') return viewExamIntro(b);
-    if (a === 'exam-run') { const ch = C.chapters.find((c) => c.id === b); if (!ch) return go('#/'); return startSession('exam', C.examQuestions(ch, 10), { ch }); }
+    if (a === 'exam-run') { const ch = C.chapters.find((c) => c.id === b); if (!ch) return go('#/'); accent(ch); return startSession('exam', C.examQuestions(ch, 10), { ch }); }
     if (a === 'lab') return viewLab(b);
     if (a === 'me') return viewMe();
     viewHome();
   }
+  window.addEventListener('scroll', () => { const rp = $('#rp'); if (!rp) return; const el = document.querySelector('.learn'); if (!el) { rp.style.width = '0'; return; } const max = document.documentElement.scrollHeight - innerHeight; rp.style.width = (max > 0 ? Math.min(100, 100 * scrollY / max) : 0) + '%'; }, { passive: true });
   window.addEventListener('hashchange', route);
   window.addEventListener('DOMContentLoaded', () => { applyTheme(); route(); });
   window.UI = { route, t };
