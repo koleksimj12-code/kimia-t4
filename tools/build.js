@@ -4,7 +4,7 @@ const root = path.join(__dirname, '..');
 const r = cp.spawnSync('node', [path.join(__dirname, 'validate.js')], { stdio: 'inherit' });
 if (r.status !== 0) { console.error('Content validation failed - fix the errors above first.'); process.exit(1); }
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-const skip = /(^|\/)(tools|node_modules|\.git)(\/|$)|\.md$|sw\.js$|\.zip$/;
+const skip = /(^|\/)(tools|node_modules|\.git)(\/|$)|\.md$|sw\.js$|\.zip$|(^|\/)(VERSION|\.gitignore|\.nojekyll)$/;
 const files = walk(root).map((f) => path.relative(root, f).split(path.sep).join('/')).filter((f) => !skip.test(f));
 const hash = crypto.createHash('sha1'); files.sort().forEach((f) => { hash.update(f); hash.update(fs.readFileSync(path.join(root, f))); });
 const version = 'kimia-t4-' + hash.digest('hex').slice(0, 10);

@@ -76,3 +76,17 @@ No data leaves the device. Progress is saved in the browser's local storage. "Ex
 * Progress is per browser/device (no accounts, so no teacher dashboard or cross-device sync other than the backup file). If you want a leaderboard or class dashboard later, it needs a free backend such as Firebase or Supabase; the app is structured so it can be added.
 * Figures are pictures (not editable); their text is in Bahasa Melayu.
 * Question answers were checked by script, but please read the content once as a teacher; report or fix anything that differs from your class textbook.
+
+---
+## Maintenance & professional practice (v1.2)
+**Optional features:** login/sync and visit counts are off until you fill in `js/config.js` - see `docs/CLOUD-SETUP.md`.
+
+**Releasing a new version (so you can always go back):**
+1. Edit `VERSION` and `js/version.js` (e.g. 1.2.1) and add a line to `CHANGELOG.md`.
+2. Upload/commit the changed files (GitHub keeps every earlier version in **History**).
+3. On GitHub: **Releases → Draft a new release → Tag `v1.2.1` → Publish**. This is a labelled save point.
+4. To roll back: open a file → **History** → pick the old commit → "..." → View file → copy the old text back, or restore the whole release zip.
+If you can run `node`, `node tools/build.js` regenerates `sw.js` (needed so installed apps update). Without it, bump the `VERSION` string at the top of `sw.js` by hand.
+
+**Accessibility included:** skip link, visible keyboard focus, text size setting (Me page), reduced-motion support, readable contrast on all chapter colours, `lang="ms"` on lessons.
+**Pages:** `#/about` (credits and disclaimer), `#/privacy`, `#/account`.

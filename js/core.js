@@ -5,7 +5,9 @@
   const DEF = () => ({ v: 1, lang: 'en', theme: 'auto', openAll: false, xp: 0, streak: { last: null, count: 0, best: 0 }, nodes: {}, cards: {}, ach: {}, exams: {}, days: {}, stats: { answered: 0, correct: 0, sessions: 0, reviews: 0, lab: 0 }, last: null });
   let S;
   try { const raw = localStorage.getItem(KEY); S = raw ? Object.assign(DEF(), JSON.parse(raw)) : DEF(); } catch (e) { S = DEF(); }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: progress lasts for this visit only */ } };
+  const hooks = [];
+  const save = () => { S.u = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: progress lasts for this visit only */ } hooks.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); };
+  const onSave = (fn) => hooks.push(fn);
   const dayKey = (d) => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const DAY = 86400000;
 
@@ -151,9 +153,31 @@
   const labUsed = () => { S.stats.lab++; const n = checkAch(false); save(); return n; };
 
   // ---- backup ----
+
+  // Merge progress from another copy (cloud or file). Never loses progress: takes the better value for everything.
+  function merge(r) {
+    if (!r || typeof r !== 'object') return false;
+    const n0 = (x) => (typeof x === 'number' && isFinite(x) ? x : 0);
+    S.xp = Math.max(S.xp, n0(r.xp));
+    const rs = r.streak || {};
+    if ((rs.last || '') > (S.streak.last || '')) { S.streak.last = rs.last; S.streak.count = n0(rs.count); }
+    S.streak.best = Math.max(S.streak.best || 0, n0(rs.best), S.streak.count || 0);
+    Object.keys(r.nodes || {}).forEach((id) => {
+      const a = S.nodes[id], b = r.nodes[id]; if (!b || typeof b !== 'object') return;
+      if (!a || n0(b.sessions) > n0(a.sessions) || (n0(b.sessions) === n0(a.sessions) && n0(b.strength) > n0(a.strength))) { S.nodes[id] = Object.assign({}, b, (a && a.skipped) ? { skipped: true } : {}); }
+      else if (b.skipped) a.skipped = true;
+    });
+    Object.keys(r.cards || {}).forEach((id) => { const a = S.cards[id], b = r.cards[id]; if (b && (!a || n0(b.seen) > n0(a.seen))) S.cards[id] = b; });
+    Object.keys(r.ach || {}).forEach((id) => { if (!S.ach[id] || (r.ach[id] && r.ach[id] < S.ach[id])) S.ach[id] = r.ach[id]; });
+    Object.keys(r.exams || {}).forEach((id) => { const a = S.exams[id], b = r.exams[id]; if (!b) return; if (!a) S.exams[id] = b; else { a.best = Math.max(n0(a.best), n0(b.best)); a.tries = Math.max(n0(a.tries), n0(b.tries)); } });
+    Object.keys(r.days || {}).forEach((d) => { S.days[d] = Math.max(n0(S.days[d]), n0(r.days[d])); });
+    Object.keys(r.stats || {}).forEach((k) => { S.stats[k] = Math.max(n0(S.stats[k]), n0(r.stats[k])); });
+    if (!S.last && r.last) S.last = r.last;
+    save(); return true;
+  }
   const exportData = () => JSON.stringify(S);
   function importData(txt) { try { const o = JSON.parse(txt); if (!o || o.v !== 1 || typeof o.xp !== 'number') return false; S = Object.assign(DEF(), o); save(); return true; } catch (e) { return false; } }
   const reset = () => { S = DEF(); save(); };
 
-  window.Core = { get S() { return S; }, save, dayKey, chapters, nodeMap, qMap, nodeState, nodeUnlocked, chapterProgress, levelOf, levelFloor, addXP, currentStreak, todayCount, recordAnswer, dueIds, shuffle, pickQuestions, examQuestions, reviewQuestions, check, parseNum, norm, finishNodeSession, finishReview, finishExam, ACH, labUsed, checkAch, exportData, importData, reset, touchStreak };
+  window.Core = { get S() { return S; }, save, dayKey, chapters, nodeMap, qMap, nodeState, nodeUnlocked, chapterProgress, levelOf, levelFloor, addXP, currentStreak, todayCount, recordAnswer, dueIds, shuffle, pickQuestions, examQuestions, reviewQuestions, check, parseNum, norm, finishNodeSession, finishReview, finishExam, ACH, labUsed, checkAch, exportData, importData, reset, touchStreak, merge, onSave };
 })();

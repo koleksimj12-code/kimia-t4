@@ -109,3 +109,45 @@ body{background:var(--bg)}
 .hero{margin-top:4px}
 ul.pts{margin:8px 0;padding-left:20px}ul.pts li{margin:6px 0;padding-left:2px}ul.pts li::marker{color:var(--ac,var(--pri))}
 .box ul.pts{margin:6px 0 0}
+
+/* ---- v4: accessibility, account/auth forms, doc pages ---- */
+.skip{border:0;font:inherit;cursor:pointer;position:absolute;left:-999px;top:0;background:#1f3a5f;color:#fff;padding:10px 14px;z-index:100;border-radius:0 0 10px 0}.skip:focus{left:0}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px;border-radius:6px}
+#view:focus{outline:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+input[type=email],input[type=password]{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+form.auth{display:grid;gap:10px}form.auth label{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+.btn.wide{width:100%}.center{text-align:center}.actions.row{margin:10px 0 0;flex-wrap:wrap}
+button.link{background:none;border:0;color:var(--pri);text-decoration:underline;font:inherit;padding:6px 0;cursor:pointer}
+.doc .card{margin:12px 0}.doc h2{margin:0 0 6px;font-size:1.1rem}.doc a:not(.btn){color:var(--pri)}
+.fb.bad{color:var(--no)}.fb.good{color:var(--ok)}
+.muted a{color:var(--pri)}
+
+/* ---- v5: lab explanation panels ---- */
+.explain{border-left:5px solid var(--pri);margin-top:14px}.explain h3{margin:0 0 8px;font-size:1.05rem;color:var(--pri)}
+.xfig{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px;margin:6px 0 10px}.xsvg{width:100%;height:auto;display:block}
+.xsvg .sl{stroke:var(--muted);stroke-width:3;fill:none;stroke-linecap:round}.xsvg .beam{stroke:#a8264f;stroke-width:6;stroke-linecap:round}.xsvg .beam.ok{stroke:var(--ok)}.xsvg .piv{fill:var(--ink)}.xsvg .pan{fill:var(--card);stroke:var(--muted);stroke-width:2.5}
+.xsvg .st{fill:var(--ink);font-size:11px;font-family:inherit}.xsvg .st.b{font-weight:700}
+.xsvg .dotf{fill:var(--pri);stroke:var(--pri)}.xsvg .dote{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:3 3}
+.xsvg .ax{stroke:var(--muted);stroke-width:1.5;fill:none}.xsvg .curve{fill:none;stroke:#1d5fa8;stroke-width:2.5}.xsvg .area{fill:#2a9d8f;opacity:.4}.xsvg .ea{stroke:#a8264f;stroke-width:2;stroke-dasharray:5 3}.xsvg .eaold{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3}
+table tr.best td{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.xt table,#xt table{font-size:.82rem}#xt th,#xt td{padding:6px 5px;text-align:center}#xt .tw{overflow-x:auto}
+#xt table{font-size:.76rem}#xt th,#xt td{padding:6px 2px}#xt .card{padding:12px 10px}
+
+/* ---- v6: strict single-row layouts ---- */
+.chip,.pill,.seg button,.btn.sm,#nav span,.top .chip.pr,.lvl small,.bno{white-space:nowrap}
+.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stats3 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.set .between{flex-wrap:nowrap}.set .between>span:first-child{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{flex:none;max-width:100%}.seg button{padding:7px 10px}
+.actions.row{flex-wrap:nowrap}.actions.row>.btn,.actions.row>label.btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:.92rem;text-align:center;overflow:hidden;text-overflow:ellipsis}
+/* equation balancer: whole equation on one line, compact vertical steppers */
+.eq{flex-wrap:nowrap;gap:3px;overflow-x:auto;justify-content:center;padding-bottom:2px}.eq .sp{flex:none}.eq .op{flex:none;font-size:1.1rem;margin:0 1px}
+.eq .cf{flex-direction:column-reverse;gap:2px}.eq .cf button{width:28px;height:24px;border-radius:8px;font-size:1rem}.eq .cf b{min-width:0;font-size:1.05rem}
+.eq .fm{font-size:clamp(.82rem,3.9vw,1.2rem);white-space:nowrap}
+/* electron lab: element row and 4 shells on one row each */
+.sim>.between:first-child{flex-wrap:nowrap}.sim>.between:first-child label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;white-space:nowrap}.sim>.between:first-child select{flex:1;min-width:0}.sim>.between:first-child>span{white-space:nowrap;flex:none}
+.shellctl{grid-template-columns:repeat(4,1fr)!important;gap:4px!important}.shellctl>div{text-align:center}.shellctl small{display:block;white-space:nowrap;font-size:.68rem}.shellctl .cf{gap:3px}.shellctl .cf button{width:26px;height:26px;font-size:1rem}.shellctl .cf b{min-width:14px}
+.shellctl small{font-size:.64rem}.shellctl .cf button{width:24px;height:24px}.shellctl .cf{gap:2px}.shellctl .cf b{min-width:12px}
+.ach .a b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;font-size:.9rem}
+@media (max-width:340px){.shellctl .cf button{width:20px;height:20px;font-size:.9rem}.shellctl small{font-size:.58rem}.shellctl>div{min-width:0}}

@@ -4,18 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kimia T4 – Form 4 Chemistry (KSSM)</title>
-<meta name="description" content="Free gamified Form 4 Chemistry (KSSM) learning in Bahasa Melayu.">
+<meta name="description" content="Free, unofficial Form 4 Chemistry (KSSM) study app in Bahasa Melayu: lessons, practice, spaced review and labs.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kimia T4">
+<meta property="og:title" content="Kimia T4 – Kimia Tingkatan 4 (KSSM)">
+<meta property="og:description" content="Free study app: lessons, practice questions, spaced review and virtual labs. Unofficial, based on DSKP KSSM.">
+<meta property="og:image" content="https://koleksimj12-code.github.io/kimia-t4/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://koleksimj12-code.github.io/kimia-t4/assets/og.png">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kimia T4">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<button type="button" class="skip" onclick="document.getElementById('view').focus()">Skip to content</button>
 <div id="rp" aria-hidden="true"></div>
-<div id="app"><main id="view" aria-live="polite"></main></div>
+<div id="app"><main id="view" tabindex="-1" aria-live="polite"></main></div>
 <nav id="nav" aria-label="Main">
   <a href="#/" data-n="home" data-k="home"><i>🏠</i><span>Home</span></a>
   <a href="#/review" data-n="review" data-k="review"><i>🧠</i><span>Review</span></a>
@@ -35,7 +45,11 @@
 <script src="content/bab8.js"></script>
 <!-- app -->
 <script src="js/i18n.js"></script>
+<script src="js/version.js"></script>
+<script src="js/config.js"></script>
 <script src="js/core.js"></script>
+<script src="js/cloud.js"></script>
+<script src="js/extra.js"></script>
 <script src="js/sims.js"></script>
 <script src="js/ui.js"></script>
 <script>

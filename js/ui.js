@@ -16,7 +16,7 @@
   const go = (h) => { if (location.hash === h) route(); else location.hash = h; };
   function toast(html) { const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html; document.body.appendChild(el); setTimeout(() => el.classList.add('show'), 20); setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3600); }
   function toastAch(ids) { ids.forEach((id, i) => { const a = C.ACH.find((x) => x[0] === id); setTimeout(() => toast('<b>' + a[1] + ' ' + t('unlockedAch') + '</b><br>' + t('ach_' + id)), i * 900); }); }
-  function applyTheme() { const th = S().theme; if (th === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th); document.documentElement.lang = S().lang; }
+  function applyTheme() { const th = S().theme; if (th === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th); document.documentElement.lang = S().lang; document.documentElement.style.fontSize = ({ m: '', l: '112%', xl: '125%' })[S().fs || 'm']; const sk = document.querySelector('.skip'); if (sk && window.Extra) sk.textContent = Extra.skipText(); }
   const THEME = { 1: ['🔬', '#0f766e', '#0f766e'], 2: ['⚛️', '#1d5fa8', '#1d5fa8'], 3: ['🧮', '#4f46a5', '#4f46a5'], 4: ['📊', '#a85a0b', '#a85a0b'], 5: ['🔗', '#a8264f', '#a8264f'], 6: ['🧫', '#237a45', '#237a45'], 7: ['⏱️', '#b4470f', '#b4470f'], 8: ['🏭', '#2f4a82', '#2f4a82'] };
   const SV = (p) => '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
   const ART = {
@@ -219,13 +219,14 @@
   }
   function viewMe() {
     setNav('me'); const s = S(), acc = s.stats.answered ? Math.round(100 * s.stats.correct / s.stats.answered) : 0;
-    view().innerHTML = topbar(t('me')) + '<div class="pad"><div class="card"><div class="stats3"><div><b>' + s.stats.answered + '</b><small>' + t('answered') + '</small></div><div><b>' + acc + '%</b><small>' + t('accuracy') + '</small></div><div><b>' + s.stats.sessions + '</b><small>' + t('sessions') + '</small></div></div><div class="stats3"><div><b>' + s.xp + '</b><small>XP</small></div><div><b>' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>' + (s.streak.best || 0) + '</b><small>🔥 best</small></div></div></div>' +
+    const ex = Extra.meCards();
+    view().innerHTML = topbar(t('me')) + '<div class="pad">' + ex.account + '<div class="card"><div class="stats3"><div><b>' + s.stats.answered + '</b><small>' + t('answered') + '</small></div><div><b>' + acc + '%</b><small>' + t('accuracy') + '</small></div><div><b>' + s.stats.sessions + '</b><small>' + t('sessions') + '</small></div></div><div class="stats3"><div><b>' + s.xp + '</b><small>XP</small></div><div><b>' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>' + (s.streak.best || 0) + '</b><small>🔥 best</small></div></div></div>' +
       '<h2>' + t('achievements') + '</h2><div class="ach">' + C.ACH.map((a) => '<div class="a ' + (s.ach[a[0]] ? 'on' : '') + '"><div class="ic">' + (s.ach[a[0]] ? a[1] : '🔒') + '</div><b>' + t('ach_' + a[0]) + '</b><small>' + t('ach_' + a[0] + '_d') + '</small></div>').join('') + '</div>' +
-      '<h2>' + t('settings') + '</h2><div class="card set"><div class="between"><span>' + t('language') + '</span><span class="seg"><button data-act="setlang" data-v="en" class="' + (s.lang === 'en' ? 'on' : '') + '">English</button><button data-act="setlang" data-v="ms" class="' + (s.lang === 'ms' ? 'on' : '') + '">Bahasa Melayu</button></span></div>' +
+      '<h2>' + t('settings') + '</h2><div class="card set"><div class="between"><span>' + t('language') + '</span><span class="seg"><button data-act="setlang" data-v="en" class="' + (s.lang === 'en' ? 'on' : '') + '">English</button><button data-act="setlang" data-v="ms" class="' + (s.lang === 'ms' ? 'on' : '') + '">Melayu</button></span></div>' +
       '<div class="between"><span>' + t('theme') + '</span><span class="seg">' + ['auto', 'light', 'dark'].map((x) => '<button data-act="settheme" data-v="' + x + '" class="' + (s.theme === x ? 'on' : '') + '">' + t('theme' + x[0].toUpperCase() + x.slice(1)) + '</button>').join('') + '</span></div>' +
-      '<label class="between"><span>' + t('openAll') + '</span><input type="checkbox" data-act="openall" ' + (s.openAll ? 'checked' : '') + '></label></div>' +
+      ex.size + '<label class="between"><span>' + t('openAll') + '</span><input type="checkbox" data-act="openall" ' + (s.openAll ? 'checked' : '') + '></label></div>' +
       '<h2>' + t('backup') + '</h2><div class="card set"><div class="actions row"><button class="btn ghost" data-act="export">' + t('exportP') + '</button><label class="btn ghost">' + t('importP') + '<input type="file" accept="application/json,.json" data-act="import" hidden></label></div><button class="btn danger" data-act="reset">' + t('resetP') + '</button></div>' +
-      '<div class="card"><b>' + t('install') + '</b><p class="muted">' + t('installHint') + ' ' + t('offlineReady') + '</p>' + (deferredInstall ? '<button class="btn" data-act="install">' + t('install') + '</button>' : '') + '<p class="muted"><small>' + t('contentNote') + '</small></p></div></div>';
+      '<div class="card"><b>' + t('install') + '</b><p class="muted">' + t('installHint') + ' ' + t('offlineReady') + '</p>' + (deferredInstall ? '<button class="btn" data-act="install">' + t('install') + '</button>' : '') + '<p class="muted"><small>' + t('contentNote') + '</small></p></div>' + ex.links + '</div>';
   }
 
   // ---------- events ----------
@@ -245,6 +246,7 @@
     else if (a === 'reset') { if (confirm(t('confirmReset'))) { C.reset(); applyTheme(); route(); } }
     else if (a === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall = null; }
   });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-fs]'); if (b) { S().fs = b.dataset.fs; C.save(); applyTheme(); route(); } });
   document.addEventListener('change', (e) => {
     const el = e.target.closest('[data-act]'); if (!el) return;
     if (el.dataset.act === 'openall') { S().openAll = el.checked; C.save(); }
@@ -269,10 +271,14 @@
     if (a === 'exam-run') { const ch = C.chapters.find((c) => c.id === b); if (!ch) return go('#/'); accent(ch); return startSession('exam', C.examQuestions(ch, 10), { ch }); }
     if (a === 'lab') return viewLab(b);
     if (a === 'me') return viewMe();
+    if (a === 'about') return Extra.about();
+    if (a === 'privacy') return Extra.privacy();
+    if (a === 'account') return Extra.account();
     viewHome();
   }
   window.addEventListener('scroll', () => { const rp = $('#rp'); if (!rp) return; const el = document.querySelector('.learn'); if (!el) { rp.style.width = '0'; return; } const max = document.documentElement.scrollHeight - innerHeight; rp.style.width = (max > 0 ? Math.min(100, 100 * scrollY / max) : 0) + '%'; }, { passive: true });
   window.addEventListener('hashchange', route);
   window.addEventListener('DOMContentLoaded', () => { applyTheme(); route(); });
+  window.UIKit = { S, view, topbar, setNav, toast };
   window.UI = { route, t };
 })();

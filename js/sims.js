@@ -13,6 +13,15 @@
   }
   const sum = (a, b) => { for (const k in b) a[k] = (a[k] || 0) + b[k]; return a; };
 
+
+  // ---- explanation panel helpers (Bahasa Melayu: lab explanations are lesson content) ----
+  const AR = { H: 1, He: 4, Li: 7, Be: 9, B: 11, C: 12, N: 14, O: 16, F: 19, Ne: 20, Na: 23, Mg: 24, Al: 27, Si: 28, P: 31, S: 32, Cl: 35.5, Ar: 40, K: 39, Ca: 40, Fe: 56, Cu: 64, Zn: 65 };
+  const mr = (f) => Object.entries(count(f)).reduce((a, [k, v]) => a + (AR[k] || 0) * v, 0);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  const sup = (x) => '<sup>' + x + '</sup>';
+  const pts = (a) => '<ul class="pts">' + a.filter(Boolean).map((i) => '<li>' + i + '</li>').join('') + '</ul>';
+  const panel = (title, body, fig) => '<div class="card explain" aria-live="polite"><h3>🔎 ' + title + '</h3>' + (fig ? '<div class="xfig">' + fig + '</div>' : '') + body + '</div>';
+
   // ---------------- 1. equation balancer ----------------
   const EQS = [
     { r: ['H2', 'O2'], p: ['H2O'], c: [2, 1, 2] }, { r: ['N2', 'H2'], p: ['NH3'], c: [1, 3, 2] }, { r: ['Mg', 'O2'], p: ['MgO'], c: [2, 1, 2] },
@@ -22,8 +31,38 @@
     { r: ['Cu(NO3)2'], p: ['CuO', 'NO2', 'O2'], c: [2, 2, 4, 1] }, { r: ['Al', 'CuSO4'], p: ['Al2(SO4)3', 'Cu'], c: [2, 3, 1, 3] }
   ];
   function balance(host, X) {
-    const t = X.t; let idx = Math.floor(Math.random() * EQS.length), co, done = false;
+    const t = X.t; let idx = Math.floor(Math.random() * EQS.length), co, done = false, last = null;
     const all = (e) => e.r.concat(e.p);
+
+    function scaleSVG(L, R) {
+      const sl = Object.values(L).reduce((a, b) => a + b, 0), sr = Object.values(R).reduce((a, b) => a + b, 0), a = Math.max(-16, Math.min(16, (sl - sr) * 2)) * Math.PI / 180;
+      const ex = 90 * Math.cos(a), ey = 90 * Math.sin(a), lx = 150 - ex, ly = 38 + ey, rx = 150 + ex, ry = 38 - ey, ok = sl === sr;
+      const pan = (x, y, n, lab) => '<path d="M' + x + ' ' + y + 'L' + (x - 24) + ' ' + (y + 30) + 'M' + x + ' ' + y + 'L' + (x + 24) + ' ' + (y + 30) + '" class="sl"/><path d="M' + (x - 30) + ' ' + (y + 30) + 'h60a30 12 0 0 1-60 0z" class="pan"/><text x="' + x + '" y="' + (y + 58) + '" text-anchor="middle" class="st">' + lab + ': ' + n + ' atom</text>';
+      return '<svg viewBox="0 0 300 130" role="img" aria-label="neraca atom" class="xsvg"><path d="M150 38v62M120 100h60" class="sl"/><path d="M' + lx + ' ' + ly + 'L' + rx + ' ' + ry + '" class="beam ' + (ok ? 'ok' : '') + '"/><circle cx="150" cy="38" r="5" class="piv"/>' + pan(lx, ly, sl, 'Kiri') + pan(rx, ry, sr, 'Kanan') + '</svg>';
+    }
+    function explainBal(e, L, R, els, ok) {
+      const b = [], F = all(e);
+      if (last && last.ans) b.push('Anda melihat <b>jawapan</b>. Perhatikan nisbah pekali: ' + F.map((f, i) => '<b>' + EQS[idx].c[i] + '</b> ' + fh(f)).join(' ; ') + '.');
+      else if (last && last.i !== undefined) {
+        const f = F[last.i], side = last.i < e.r.length ? 'kiri' : 'kanan', tot = side === 'kiri' ? L : R;
+        b.push('Anda menukar pekali <b>' + fh(f) + '</b> daripada <b>' + last.from + '</b> kepada <b>' + last.to + '</b>.');
+        Object.entries(count(f)).forEach(([k, n]) => b.push('Atom <b>' + k + '</b> di sebelah ' + side + ': ' + (tot[k] - n * (last.to - last.from)) + ' → <b>' + tot[k] + '</b> (' + n + ' atom dalam setiap unit ' + fh(f) + ' × ' + last.to + ').'));
+      }
+      if (ok) {
+        const ml = e.r.map((f, i) => co[i] + ' ' + fh(f)).join(' + '), mp = e.p.map((f, i) => co[e.r.length + i] + ' ' + fh(f)).join(' + '), ml2 = e.r.reduce((a, f, i) => a + co[i] * mr(f), 0), mp2 = e.p.reduce((a, f, i) => a + co[e.r.length + i] * mr(f), 0), g = co.reduce(gcd);
+        b.push('✅ <b>Persamaan seimbang:</b> bilangan setiap jenis atom di kiri sama dengan di kanan.');
+        b.push('Dalam perkataan: ' + ml.replace(/(\d+) /g, '$1 mol ') + ' → ' + mp.replace(/(\d+) /g, '$1 mol ') + '.');
+        b.push('<b>Hukum keabadian jisim:</b> jumlah jisim formula relatif kiri = ' + +ml2.toFixed(1) + ' dan kanan = ' + +mp2.toFixed(1) + '. Jisim tidak dicipta atau dimusnahkan.');
+        if (g > 1) b.push('⚠️ Semua pekali boleh dibahagi dengan <b>' + g + '</b>. Pekali mesti dalam <b>nisbah teringkas</b>.');
+        else b.push('Pekali berada dalam nisbah paling ringkas (tiada faktor sepunya).');
+      } else {
+        const bad = els.filter((k) => (L[k] || 0) !== (R[k] || 0));
+        bad.slice(0, 3).forEach((k) => { const l = L[k] || 0, r = R[k] || 0; b.push('Atom <b>' + k + '</b>: kiri ' + l + ', kanan ' + r + ' → ' + (l < r ? 'kurang ' + (r - l) + ' di <b>kiri</b>; naikkan pekali bahan tindak balas yang mengandungi ' + k + '.' : 'kurang ' + (l - r) + ' di <b>kanan</b>; naikkan pekali hasil yang mengandungi ' + k + '.')); });
+        b.push('💡 Strategi: seimbangkan unsur yang hanya muncul dalam satu bahan di setiap sisi dahulu; seimbangkan O dan H pada akhir.');
+      }
+      b.push('Hanya <b>pekali</b> (nombor besar di hadapan formula) boleh diubah. <b>Subskrip</b> dalam formula tidak boleh diubah kerana ia menukar bahan kimia itu.');
+      return panel(ok ? 'Mengapa persamaan ini seimbang?' : 'Apa yang berlaku?', pts(b), scaleSVG(L, R));
+    }
     function draw() {
       const e = EQS[idx], L = {}, R = {};
       e.r.forEach((f, i) => sum(L, Object.fromEntries(Object.entries(count(f)).map(([k, v]) => [k, v * co[i]]))));
@@ -32,14 +71,14 @@
       const term = (f, i) => '<div class="sp"><div class="cf"><button data-i="' + i + '" data-d="-1" aria-label="-">−</button><b>' + co[i] + '</b><button data-i="' + i + '" data-d="1" aria-label="+">+</button></div><div class="fm">' + fh(f) + '</div></div>';
       host.innerHTML = '<div class="card sim"><div class="eq">' + e.r.map((f, i) => term(f, i)).join('<span class="op">+</span>') + '<span class="op">→</span>' + e.p.map((f, i) => term(f, e.r.length + i)).join('<span class="op">+</span>') + '</div>' +
         '<h3>' + t('atoms') + '</h3><table class="atoms"><tr><th></th>' + els.map((k) => '<th>' + k + '</th>').join('') + '</tr><tr><td>' + t('reactants') + '</td>' + els.map((k) => '<td class="' + ((L[k] || 0) === (R[k] || 0) ? 'ok' : 'no') + '">' + (L[k] || 0) + '</td>').join('') + '</tr><tr><td>' + t('products') + '</td>' + els.map((k) => '<td class="' + ((L[k] || 0) === (R[k] || 0) ? 'ok' : 'no') + '">' + (R[k] || 0) + '</td>').join('') + '</tr></table>' +
-        '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + t('balanced') : t('notBalanced')) + '</b></div><div class="actions row"><button class="btn" data-a="next">' + t('newEq') + '</button><button class="btn ghost" data-a="ans">' + t('showAns') + '</button></div></div>';
+        '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + t('balanced') : t('notBalanced')) + '</b></div><div class="actions row"><button class="btn" data-a="next">' + t('newEq') + '</button><button class="btn ghost" data-a="ans">' + t('showAns') + '</button></div></div>' + explainBal(e, L, R, els, ok);
     }
-    function newEq() { let n; do { n = Math.floor(Math.random() * EQS.length); } while (n === idx && EQS.length > 1); idx = n; co = all(EQS[idx]).map(() => 1); draw(); }
+    function newEq() { let n; do { n = Math.floor(Math.random() * EQS.length); } while (n === idx && EQS.length > 1); idx = n; co = all(EQS[idx]).map(() => 1); last = null; draw(); }
     co = all(EQS[idx]).map(() => 1); draw();
     host.addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;
-      if (b.dataset.i !== undefined) { const i = +b.dataset.i; co[i] = Math.max(1, Math.min(12, co[i] + +b.dataset.d)); draw(); }
-      else if (b.dataset.a === 'next') newEq(); else if (b.dataset.a === 'ans') { co = EQS[idx].c.slice(); draw(); }
+      if (b.dataset.i !== undefined) { const i = +b.dataset.i, from = co[i]; co[i] = Math.max(1, Math.min(12, co[i] + +b.dataset.d)); last = co[i] === from ? last : { i, from, to: co[i] }; draw(); }
+      else if (b.dataset.a === 'next') newEq(); else if (b.dataset.a === 'ans') { co = EQS[idx].c.slice(); last = { ans: true }; draw(); }
     });
   }
 
@@ -48,7 +87,34 @@
   const CAP = [2, 8, 8, 2];
   function std(z) { const a = []; let r = z; CAP.forEach((c) => { const n = Math.min(c, r); if (n > 0) a.push(n); r -= n; }); return a; }
   function shells(host, X) {
-    const t = X.t; let z = 11, cnt = [0, 0, 0, 0];
+    const t = X.t; let z = 11, cnt = [0, 0, 0, 0], note = '';
+
+    const NM = EL.map((e) => e.split(' ')[1]), SY = EL.map((e) => e.split(' ')[0]), arrStr = (a) => a.filter((c) => c > 0).join('.');
+    const sym = (i) => SY[i - 1];
+    function octetSVG(v, slots, ok) { let c = ''; for (let i = 0; i < slots; i++) c += '<circle cx="' + (30 + i * (240 / (slots - 1 || 1))) + '" cy="30" r="11" class="' + (i < v ? 'dotf' : 'dote') + '"/>'; return '<svg viewBox="0 0 300 74" role="img" aria-label="elektron valens" class="xsvg">' + c + '<text x="150" y="68" text-anchor="middle" class="st">Elektron valens: ' + v + ' daripada ' + slots + ' (' + (slots === 2 ? 'duplet' : 'oktet') + ')</text></svg>'; }
+    function explainShells(placed, target, ok) {
+      const b = [], nm = NM[z - 1], S1 = sym(z), v = target[target.length - 1], per = target.length, slots = per === 1 ? 2 : 8;
+      b.push('Atom <b>' + nm + '</b> (' + S1 + ') mempunyai <b>' + z + ' proton</b>. Atom neutral, maka bilangan elektron = bilangan proton = <b>' + z + '</b>.');
+      if (note) b.push(note);
+      b.push('Kapasiti petala: petala 1 ≤ <b>2</b>, petala 2 ≤ <b>8</b>, petala 3 ≤ <b>8</b> (untuk 20 unsur pertama). Isi petala yang paling dekat dengan nukleus dahulu (tenaga paling rendah).');
+      if (placed < z) { b.push('Elektron diletakkan: <b>' + placed + '/' + z + '</b>. Baki <b>' + (z - placed) + '</b> elektron lagi.'); return panel('Membina susunan elektron', pts(b)); }
+      if (!ok) {
+        const idxBad = cnt.findIndex((c, i) => c !== (target[i] || 0));
+        b.push('❌ Susunan anda <b>' + arrStr(cnt) + '</b> belum betul. ' + (cnt.some((c, i) => c > 0 && cnt.slice(0, i).some((p, j) => p < CAP[j])) ? 'Petala dalam belum penuh tetapi petala luar sudah diisi.' : 'Semak bilangan elektron dalam petala ' + (idxBad + 1) + '.') + ' Susunan betul: <b>' + arrStr(target) + '</b>.');
+        return panel('Semak susunan elektron', pts(b));
+      }
+      const grp = z === 2 || v === 8 ? 18 : (v <= 2 ? v : 10 + v);
+      b.push('✅ Susunan elektron <b>' + arrStr(target) + '</b>: ' + per + ' petala berisi elektron → <b>Kala ' + per + '</b>; ' + v + ' elektron valens → <b>Kumpulan ' + grp + '</b>.');
+      let beh;
+      if (z === 2 || v === 8) beh = 'Petala valens <b>penuh</b> (' + (z === 2 ? 'duplet' : 'oktet') + ') → atom <b>stabil</b>; gas adi wujud sebagai atom monoatom dan sukar bertindak balas.';
+      else if (z === 1) beh = 'Hidrogen mempunyai 1 elektron; ia boleh berkongsi elektron (membentuk H<sub>2</sub>, H<sub>2</sub>O) untuk mencapai duplet.';
+      else if (v <= 3 && z !== 5) { const ion = std(z - v); beh = 'Cenderung <b>melepaskan ' + v + ' elektron</b> → ion positif <b>' + S1 + sup(v === 1 ? '+' : v + '+') + '</b> dengan susunan <b>' + arrStr(ion) + '</b> (sama seperti gas adi ' + SY[z - v - 1] + '). Ini ialah <b>logam</b>.'; }
+      else if (v >= 5) { const g2 = 8 - v, ion = std(z + g2); beh = 'Cenderung <b>menerima ' + g2 + ' elektron</b> → ion negatif <b>' + S1 + sup(g2 === 1 ? '−' : g2 + '−') + '</b> dengan susunan <b>' + arrStr(ion) + '</b> (sama seperti gas adi ' + SY[z + g2 - 1] + '). Ini ialah <b>bukan logam</b>; ia juga boleh berkongsi elektron.'; }
+      else beh = 'Dengan ' + v + ' elektron valens, atom ini biasanya <b>berkongsi elektron</b> (ikatan kovalen) untuk mencapai oktet.';
+      b.push(beh);
+      b.push('Elektron valens menentukan <b>sifat kimia</b> dan kumpulan unsur; bilangan petala menentukan kala.');
+      return panel('Mengapa susunan ini penting?', pts(b), octetSVG(v, slots, true));
+    }
     function draw() {
       const placed = cnt.reduce((a, b) => a + b, 0), target = std(z), arr = cnt.slice(), ok = placed === z && cnt.every((c, i) => c === (target[i] || 0));
       const used = arr.filter((c) => c > 0).length || 0, val = arr.filter((c) => c > 0).pop() || 0;
@@ -61,14 +127,14 @@
         '<div class="shellctl">' + CAP.map((c, i) => '<div><small>' + t('shellN') + ' ' + (i + 1) + ' (≤ ' + c + ')</small><div class="cf"><button data-s="' + i + '" data-d="-1">−</button><b>' + cnt[i] + '</b><button data-s="' + i + '" data-d="1">+</button></div></div>').join('') + '</div>' +
         '<div class="stats3"><div><b>' + (placed ? arr.filter((c, i) => i < 4).join('.').replace(/(\.0)+$/, '') : '—') + '</b><small>' + t('arrangement') + '</small></div><div><b>' + placed + '/' + z + '</b><small>' + t('placed') + '</small></div><div><b>' + (placed === z ? val : '—') + '</b><small>' + t('valence') + '</small></div></div>' +
         (placed === z ? '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + t('shellsOk') : t('shellsNo')) + '</b>' + (ok ? '<div>' + t('group') + ' ' + grp + ' · ' + t('period') + ' ' + target.length + '</div>' : '') + '</div>' : '') +
-        '<div class="actions row"><button class="btn ghost" data-a="auto">' + t('autoFill') + '</button><button class="btn ghost" data-a="clear">' + t('reset') + '</button></div></div>';
+        '<div class="actions row"><button class="btn ghost" data-a="auto">' + t('autoFill') + '</button><button class="btn ghost" data-a="clear">' + t('reset') + '</button></div></div>' + explainShells(placed, target, ok);
     }
     draw();
-    host.addEventListener('change', (e) => { if (e.target.id === 'zsel') { z = +e.target.value; cnt = [0, 0, 0, 0]; draw(); } });
+    host.addEventListener('change', (e) => { if (e.target.id === 'zsel') { z = +e.target.value; cnt = [0, 0, 0, 0]; note = 'Anda memilih unsur nombor proton ' + z + ' (' + NM[z - 1] + '). Letakkan ' + z + ' elektron ke dalam petala.'; draw(); } });
     host.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.s !== undefined) { const i = +b.dataset.s, d = +b.dataset.d, total = cnt.reduce((a, c) => a + c, 0); const nv = cnt[i] + d; if (nv >= 0 && nv <= CAP[i] && total + d <= z) { cnt[i] = nv; draw(); } }
-      else if (b.dataset.a === 'auto') { const s = std(z); cnt = [0, 0, 0, 0].map((_, i) => s[i] || 0); draw(); } else if (b.dataset.a === 'clear') { cnt = [0, 0, 0, 0]; draw(); }
+      if (b.dataset.s !== undefined) { const i = +b.dataset.s, d = +b.dataset.d, total = cnt.reduce((a, c) => a + c, 0); const nv = cnt[i] + d; if (nv >= 0 && nv <= CAP[i] && total + d <= z) { cnt[i] = nv; const inner = cnt.slice(0, i).findIndex((c, j) => c < CAP[j]); note = (d > 0 ? 'Anda menambah 1 elektron ke petala ' + (i + 1) + ' (kini ' + nv + ').' : 'Anda mengeluarkan 1 elektron daripada petala ' + (i + 1) + ' (kini ' + nv + ').') + (d > 0 && inner >= 0 ? ' ⚠️ Petala ' + (inner + 1) + ' belum penuh; isi petala dalam dahulu.' : ''); draw(); } else { note = nv > CAP[i] ? '🚫 Petala ' + (i + 1) + ' sudah penuh (maksimum ' + CAP[i] + ' elektron).' : (total + d > z ? '🚫 Semua ' + z + ' elektron sudah diletakkan.' : ''); draw(); } }
+      else if (b.dataset.a === 'auto') { const s = std(z); cnt = [0, 0, 0, 0].map((_, i) => s[i] || 0); note = 'Isi automatik mengikut peraturan: petala 1 (2), petala 2 (8), petala 3 (8), petala 4 (selebihnya).'; draw(); } else if (b.dataset.a === 'clear') { cnt = [0, 0, 0, 0]; note = ''; draw(); }
     });
   }
 
@@ -78,10 +144,57 @@
     host.innerHTML = '<div class="card sim"><canvas id="cv" width="640" height="360" aria-label="particles"></canvas><div class="stats3"><div><b id="sRate">0</b><small>' + t('rate') + '</small></div><div><b id="sEff">0</b><small>' + t('effective') + '</small></div><div><b id="sTot">0</b><small>' + t('total') + '</small></div></div>' +
       '<canvas id="gr" width="640" height="150" aria-label="graph"></canvas>' +
       '<div class="ctl"><label>' + t('temp') + ' <input id="iT" type="range" min="1" max="4" step="0.5" value="2"></label><label>' + t('conc') + ' <input id="iC" type="range" min="8" max="60" step="4" value="24"></label><label class="between"><span>' + t('catalyst') + '</span><span class="seg"><button id="cOff" class="on">' + t('off') + '</button><button id="cOn">' + t('on') + '</button></span></label></div>' +
-      '<div class="actions row"><button class="btn ghost" id="rs">' + t('reset') + '</button></div><p class="muted"><small>' + t('collideTip') + '</small></p></div>';
+      '<div class="actions row"><button class="btn ghost" id="rs">' + t('reset') + '</button></div><p class="muted"><small>' + t('collideTip') + '</small></p></div><div id="xp"></div><div id="xt"></div>';
     const cv = host.querySelector('#cv'), g = cv.getContext('2d'), gr = host.querySelector('#gr'), gg = gr.getContext('2d'), W = cv.width, H = cv.height, EA = () => (cat ? 2.2 : 5.5);
     const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888';
     let P = [], eff = 0, tot = 0, frame = 0, hist = [], times = [];
+
+    // ---- explanations + experiment log ----
+    let note = { k: 'init' }, rows = [], seg = { f0: 0, e0: 0, t0: 0 };
+    const tname = (v) => (v <= 1.5 ? 'rendah' : v <= 2.5 ? 'sederhana' : v <= 3.5 ? 'tinggi' : 'sgt tinggi');
+    const KT = () => 1.5 * temp, fracAbove = (ea, kt) => (1 + ea / kt) * Math.exp(-ea / kt);
+    function distSVG() {
+      const kt = KT(), ea = EA(), W0 = 300, H0 = 130, X0 = 28, X1 = 290, YB = 100, XM = 16, px = (e) => X0 + (e / XM) * (X1 - X0), ref = 1 / (1.5 * Math.E);
+      const f = (e) => (e / (kt * kt)) * Math.exp(-e / kt), py = (v) => YB - (v / ref) * 70; let d = '', sh = '';
+      for (let e = 0; e <= XM + 0.01; e += 0.25) { const y = Math.max(8, py(f(e))); d += (e ? 'L' : 'M') + px(e).toFixed(1) + ' ' + y.toFixed(1); }
+      sh = 'M' + px(ea).toFixed(1) + ' ' + YB; for (let e = ea; e <= XM + 0.01; e += 0.25) sh += 'L' + px(e).toFixed(1) + ' ' + Math.max(8, py(f(e))).toFixed(1); sh += 'L' + px(XM) + ' ' + YB + 'Z';
+      const ghost = cat ? '<path d="M' + px(5.5) + ' 20V' + YB + '" class="eaold"/><text x="' + (px(5.5) + 3) + '" y="33" class="st">Ea tanpa mangkin</text>' : '';
+      return '<svg viewBox="0 0 ' + W0 + ' ' + H0 + '" role="img" aria-label="taburan tenaga kinetik" class="xsvg"><path d="M' + X0 + ' ' + YB + 'H' + X1 + 'M' + X0 + ' ' + YB + 'V6" class="ax"/><path d="' + sh + '" class="area"/><path d="' + d + '" class="curve"/>' + ghost +
+        '<path d="M' + px(ea) + ' 18V' + YB + '" class="ea"/><text x="' + (px(ea) + 3) + '" y="15" class="st b">' + (cat ? 'Ea dengan mangkin' : 'Ea') + '</text><text x="' + (X0 + X1) / 2 + '" y="121" text-anchor="middle" class="st">Tenaga kinetik zarah →</text><text x="4" y="60" class="st" transform="rotate(-90 8 60)" text-anchor="middle">Bilangan zarah</text></svg>';
+    }
+    function explainCollide() {
+      const kt = KT(), pc = Math.round(100 * fracAbove(EA(), kt)), b = [], n = note;
+      if (n.k === 'temp') {
+        const up = n.to > n.from;
+        b.push('Anda <b>' + (up ? 'menaikkan' : 'menurunkan') + ' suhu</b> (kini ' + tname(n.to) + ').');
+        b.push(up ? 'Zarah bergerak <b>lebih laju</b> → tenaga kinetik purata lebih tinggi.' : 'Zarah bergerak <b>lebih perlahan</b> → tenaga kinetik purata lebih rendah.');
+        b.push(up ? 'Lebih banyak zarah mempunyai tenaga ≥ <b>tenaga pengaktifan (Ea)</b>: kawasan berlorek dalam graf bertambah.' : 'Kurang zarah mempunyai tenaga ≥ Ea: kawasan berlorek dalam graf mengecil.');
+        b.push(up ? 'Perlanggaran juga lebih kerap. Maka <b>kekerapan perlanggaran berkesan</b> meningkat → kadar tindak balas <b>bertambah</b>.' : 'Perlanggaran kurang kerap dan kurang berkesan → kadar tindak balas <b>berkurang</b>.');
+      } else if (n.k === 'conc') {
+        const up = n.to > n.from;
+        b.push('Anda <b>' + (up ? 'menambah' : 'mengurangkan') + ' bilangan zarah</b> (kepekatan) daripada ' + n.from + ' kepada <b>' + n.to + '</b> dalam isi padu yang sama.');
+        b.push(up ? 'Zarah <b>lebih rapat</b> antara satu sama lain → kekerapan perlanggaran bertambah.' : 'Zarah <b>lebih jauh</b> antara satu sama lain → kekerapan perlanggaran berkurang.');
+        b.push('Tenaga setiap zarah <b>tidak berubah</b> (suhu sama), maka peratusan perlanggaran yang berkesan hampir sama, tetapi bilangan perlanggaran berkesan setiap saat ' + (up ? '<b>bertambah</b>' : '<b>berkurang</b>') + '.');
+        b.push('Kadar tindak balas ' + (up ? '<b>meningkat</b>.' : '<b>menurun</b>.'));
+      } else if (n.k === 'cat') {
+        b.push(n.to ? 'Anda <b>menambah mangkin</b>.' : 'Anda <b>mengeluarkan mangkin</b>.');
+        b.push(n.to ? 'Mangkin menyediakan <b>lintasan tindak balas alternatif</b> dengan Ea yang <b>lebih rendah</b> (garis Ea beralih ke kiri dalam graf).' : 'Tindak balas kembali melalui lintasan asal dengan Ea yang <b>lebih tinggi</b>.');
+        b.push(n.to ? 'Suhu dan bilangan zarah <b>sama</b>, tetapi lebih banyak zarah kini mempunyai tenaga ≥ Ea baharu → lebih banyak perlanggaran berkesan.' : 'Kurang zarah mempunyai tenaga ≥ Ea → perlanggaran berkesan berkurang.');
+        b.push(n.to ? 'Kadar tindak balas <b>meningkat</b>. Mangkin <b>tidak terpakai</b> dan jisimnya kekal pada akhir tindak balas.' : 'Kadar tindak balas <b>menurun</b>.');
+      } else if (n.k === 'reset') b.push('Eksperimen disetkan semula; jadual keputusan dikosongkan.');
+      else b.push('Ubah <b>suhu</b>, <b>kepekatan</b> atau <b>mangkin</b>, kemudian perhatikan kadar (hasil / 5 s) selama beberapa saat.');
+      b.push('Perlanggaran berkesan memerlukan <b>dua syarat</b>: (1) tenaga ≥ Ea dan (2) orientasi/zarah yang betul (A bertemu B).');
+      b.push('Dalam graf, kira-kira <b>' + pc + '%</b> zarah mempunyai tenaga ≥ Ea pada tetapan sekarang (ilustrasi).');
+      return panel('Apa yang berlaku?', pts(b), distSVG());
+    }
+    function tableHTML() {
+      if (!rows.length) return '<div class="card"><h3>📋 Jadual keputusan eksperimen</h3><p class="muted"><small>Setiap kali anda menukar tetapan (dan membiarkan ia berjalan ≥ 3 saat), keputusan tetapan sebelumnya direkodkan di sini.</small></p></div>';
+      const best = Math.max(...rows.map((r) => r.rate));
+      return '<div class="card"><h3>📋 Jadual keputusan eksperimen</h3><div class="tw"><table><thead><tr><th>#</th><th>Suhu</th><th>Zarah</th><th>Mangkin</th><th>Kadar</th><th>% kes.</th></tr></thead><tbody>' + rows.map((r, i) => '<tr' + (r.rate === best ? ' class="best"' : '') + '><td>' + (i + 1) + '</td><td>' + r.temp + '</td><td>' + r.conc + '</td><td>' + (r.cat ? 'Ada' : 'Tiada') + '</td><td><b>' + r.rate + '</b></td><td>' + r.pc + '%</td></tr>').join('') + '</tbody></table></div><p class="muted"><small>Kadar = hasil / 5 s; % kes. = peratus perlanggaran berkesan. Bandingkan baris yang hanya berbeza satu pemboleh ubah untuk melihat kesannya (kaedah <b>pemboleh ubah dimanipulasikan</b> dan <b>pemboleh ubah bergerak balas</b>). Baris terbaik ditonjolkan.</small></p></div>';
+    }
+    function logRow() { const fr = frame - seg.f0; if (fr >= 180) { const e = eff - seg.e0, tt = tot - seg.t0; rows.push({ temp: tname(temp), conc: conc, cat: cat, rate: +(e / (fr / 300)).toFixed(1), pc: tt ? Math.round(100 * e / tt) : 0 }); if (rows.length > 8) rows.shift(); } }
+    function mark() { seg = { f0: frame, e0: eff, t0: tot }; }
+    function refresh() { host.querySelector('#xp').innerHTML = explainCollide(); host.querySelector('#xt').innerHTML = tableHTML(); }
     function spawn() { P = []; eff = 0; tot = 0; frame = 0; hist = []; times = []; for (let i = 0; i < conc; i++) { const a = Math.random() * 6.283, s = temp * (0.5 + Math.random()); P.push({ x: 12 + Math.random() * (W - 24), y: 12 + Math.random() * (H - 24), vx: Math.cos(a) * s, vy: Math.sin(a) * s, k: i % 2 }); } }
     function step() {
       const sc = 1.4; // pixels per frame scale
@@ -106,12 +219,13 @@
       const max = Math.max(10, conc / 2); gg.beginPath(); gg.strokeStyle = '#2A9D8F'; gg.lineWidth = 3; hist.forEach((v, i) => { const x = 6 + (i / 160) * (gr.width - 12), y = gr.height - 8 - (v / max) * (gr.height - 20); i ? gg.lineTo(x, y) : gg.moveTo(x, y); }); gg.stroke();
     }
     function loop() { if (!host.isConnected) return; step(); frame++; draw(); raf = requestAnimationFrame(loop); }
-    host.querySelector('#iT').oninput = (e) => { temp = +e.target.value; P.forEach((p) => { const s = Math.hypot(p.vx, p.vy) || 1, ns = temp * (0.5 + Math.random()); p.vx = p.vx / s * ns; p.vy = p.vy / s * ns; }); };
-    host.querySelector('#iC').onchange = (e) => { conc = +e.target.value; spawn(); };
-    host.querySelector('#cOn').onclick = () => { cat = true; host.querySelector('#cOn').classList.add('on'); host.querySelector('#cOff').classList.remove('on'); };
-    host.querySelector('#cOff').onclick = () => { cat = false; host.querySelector('#cOff').classList.add('on'); host.querySelector('#cOn').classList.remove('on'); };
-    host.querySelector('#rs').onclick = spawn;
-    spawn(); loop();
+    host.querySelector('#iT').oninput = (e) => { const from = temp; logRow(); temp = +e.target.value; P.forEach((p) => { const s = Math.hypot(p.vx, p.vy) || 1, ns = temp * (0.5 + Math.random()); p.vx = p.vx / s * ns; p.vy = p.vy / s * ns; }); if (temp !== from) { const base = (note.k === 'temp' && !note.settle) ? note.base : from; note = { k: 'temp', from: base, to: temp, base }; mark(); refresh(); } };
+    host.querySelector('#iT').onchange = () => { if (note.k === 'temp') note.settle = true; };
+    host.querySelector('#iC').onchange = (e) => { logRow(); const from = conc; conc = +e.target.value; spawn(); mark(); note = { k: 'conc', from, to: conc }; refresh(); };
+    host.querySelector('#cOn').onclick = () => { if (!cat) { logRow(); mark(); note = { k: 'cat', to: true }; } cat = true; refresh(); host.querySelector('#cOn').classList.add('on'); host.querySelector('#cOff').classList.remove('on'); };
+    host.querySelector('#cOff').onclick = () => { if (cat) { logRow(); mark(); note = { k: 'cat', to: false }; } cat = false; refresh(); host.querySelector('#cOff').classList.add('on'); host.querySelector('#cOn').classList.remove('on'); };
+    host.querySelector('#rs').onclick = () => { rows = []; spawn(); mark(); note = { k: 'reset' }; refresh(); };
+    spawn(); refresh(); loop();
   }
   window.Sims = { balance, shells, collide };
 })();
