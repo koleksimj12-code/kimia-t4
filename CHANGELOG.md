@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0 – 2026-12-17
+- New Lab: Mole calculator & converter (mass ↔ moles ↔ particles ↔ gas volume) with formula parsing, step-by-step working, mole-map figure, atoms-per-element, room/STP molar volume, and a practice mode.
+
+## 1.4.0 – 2026-12-17
+- Rewards: bronze/silver/gold badges per chapter, progress certificate (PNG / print), optional weekly goal with bonus XP.
+- 60-second quickfire challenge (true/false + multiple choice) with combo and personal best.
+- One-page formula & key-terms sheet for each chapter (in-app page, print, and PDF in assets/sheets).
+- "Common mistakes" list per chapter and "Why is this wrong?" explanations for every wrong MCQ option (293 questions).
+- Fixed a question (b7n1q11) that had two correct options; removed option-letter references from explanations.
+
+## 1.3.2 – 2026-12-16
+- Compatibility: removed regex look-behind (older iPhones), colour fallbacks, iOS input zoom/autocorrect fixes, safe-area (notch) support, landscape and tablet layouts, friendly message for very old browsers. Tested on 13 device profiles.
+
 ## 1.3.1 – 2026-12-16
 - Layout: equation, shell controls, buttons, settings and stat labels kept on a single row (tested 320-390 px).
 

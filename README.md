@@ -90,3 +90,9 @@ If you can run `node`, `node tools/build.js` regenerates `sw.js` (needed so inst
 
 **Accessibility included:** skip link, visible keyboard focus, text size setting (Me page), reduced-motion support, readable contrast on all chapter colours, `lang="ms"` on lessons.
 **Pages:** `#/about` (credits and disclaimer), `#/privacy`, `#/account`.
+
+---
+## v1.4 features (rewards and study aids)
+- **Badges / certificate / weekly goal / 60-second challenge:** code in `js/rewards.js`. No set-up needed. The weekly goal is switched on in Me.
+- **Sheets:** content is in `content/extra/babN.js` (`sheet`), shown at `#/sheet/babN`. The PDFs in `assets/sheets/` are generated from those pages: edit the content, run a local server (`python3 -m http.server 8765`) and `node tools/make-sheets.js "$PWD"` to rebuild them (needs Playwright + poppler).
+- **Common mistakes and "why is this wrong":** `content/extra/babN.js` (`mistakes`, `why`). `node tools/validate-extra.js` checks every MCQ has an explanation for each wrong option. When you add or change a question, update its `why` entry.
