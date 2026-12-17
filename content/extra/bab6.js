@@ -1,0 +1,110 @@
+window.KIMIA = window.KIMIA || { chapters: {} };
+window.KIMIA.extra = window.KIMIA.extra || {};
+window.KIMIA.extra.bab6 = {
+  mistakes: [
+    { w: 'Kekuatan asid sama dengan kepekatan asid.', r: 'Kekuatan = darjah pengionan dalam air; kepekatan = mol zat terlarut per dm<sup>3</sup>. Asid lemah boleh sangat pekat, asid kuat boleh sangat cair.' },
+    { w: 'Asid etanoik, CH<sub>3</sub>COOH, ialah asid tetrabes kerana ada 4 atom H.', r: 'Kebesan ialah bilangan ion H<sup>+</sup> yang dihasilkan: hanya H pada -COOH mengion, maka monobes.' },
+    { w: 'Pencairan 10 kali menukar pH sebanyak 10 kali atau 0.1.', r: 'Skala pH ialah logaritma: cair 10 kali menaikkan pH asid kuat sebanyak 1 unit (pH 1 → 2).' },
+    { w: 'Membilas kelalang kon dengan larutan alkali sebelum pentitratan.', r: 'Kelalang kon dibilas dengan air suling sahaja. Larutan alkali yang tertinggal menambah mol alkali; pipet dan buret dibilas dengan larutan masing-masing.' },
+    { w: 'Memasukkan titratan kasar ke dalam purata isi padu.', r: 'Titratan kasar hanya anggaran. Purata dikira daripada titratan tepat yang selisihnya ≤ 0.10 cm<sup>3</sup>.' },
+    { w: 'Menyediakan garam larut (contoh K<sub>2</sub>SO<sub>4</sub>) dengan karbonat atau oksida berlebihan lalu menuras.', r: 'Garam K, Na dan NH<sub>4</sub> disediakan melalui pentitratan asid + alkali kerana bes larut tidak boleh dituras. Pepejal berlebihan hanya untuk bes tidak larut.' },
+    { w: 'Menulis persamaan ion tanpa mengimbangkan cas, contohnya Ag<sup>+</sup> + CO<sub>3</sub><sup>2-</sup> → Ag<sub>2</sub>CO<sub>3</sub>.', r: 'Imbangkan atom dan cas: 2Ag<sup>+</sup> + CO<sub>3</sub><sup>2-</sup> → Ag<sub>2</sub>CO<sub>3</sub>. Ion penonton tidak ditulis.' },
+    { w: 'Menguji Cl<sup>-</sup> dengan AgNO<sub>3</sub> terus tanpa menambah HNO<sub>3</sub> cair.', r: 'Karbonat juga memberi mendakan putih dengan Ag<sup>+</sup>. Tambah HNO<sub>3</sub> cair dahulu supaya hanya AgCl kekal.' },
+    { w: 'Mengatakan Al<sup>3+</sup> dan Pb<sup>2+</sup> sukar dibezakan, atau tidak menggunakan ujian khusus.', r: 'Keduanya putih, larut dalam NaOH berlebihan dan tidak larut dalam NH<sub>3</sub> berlebihan. Tambah KI: hanya Pb<sup>2+</sup> memberi mendakan kuning PbI<sub>2</sub>.' },
+    { w: 'Menyatakan "mendakan" tanpa warna atau tanpa melaporkan keterlarutan dalam reagen berlebihan.', r: 'Jawapan SPM perlu warna mendakan dan sama ada larut atau tidak larut dalam NaOH/NH<sub>3</sub> berlebihan.' }
+  ],
+  sheet: {
+    terms: [
+      ['Asid', 'Bahan yang mengion dalam air menghasilkan ion H<sup>+</sup>.'],
+      ['Alkali', 'Bahan yang mengion dalam air menghasilkan ion OH<sup>-</sup>.'],
+      ['Kebesan', 'Bilangan ion H<sup>+</sup> yang dihasilkan oleh satu molekul asid.'],
+      ['Asid/alkali kuat', 'Mengion lengkap dalam air; [H<sup>+</sup>] atau [OH<sup>-</sup>] tinggi.'],
+      ['Asid/alkali lemah', 'Mengion separa dalam air; kebanyakan kekal sebagai molekul.'],
+      ['pH', 'Ukuran keasidan atau kealkalian; pH = -log[H<sup>+</sup>].'],
+      ['Kemolaran', 'Bilangan mol zat terlarut dalam 1 dm<sup>3</sup> larutan.'],
+      ['Larutan piawai', 'Larutan yang kepekatannya diketahui dengan tepat.'],
+      ['Pencairan', 'Penambahan pelarut untuk mengurangkan kepekatan; bilangan mol tidak berubah.'],
+      ['Peneutralan', 'Tindak balas asid dengan bes menghasilkan garam dan air.'],
+      ['Pentitratan', 'Kaedah menentukan kepekatan larutan melalui peneutralan dengan isi padu tepat.'],
+      ['Takat akhir', 'Titik penunjuk bertukar warna secara kekal semasa pentitratan.'],
+      ['Garam', 'Sebatian ion; H<sup>+</sup> asid digantikan dengan ion logam atau NH<sub>4</sub><sup>+</sup>.'],
+      ['Hablur', 'Pepejal dengan bentuk geometri tetap yang terbentuk daripada larutan tepu.'],
+      ['Penguraian ganda dua', 'Dua larutan garam bertukar ion membentuk mendakan tidak larut.'],
+      ['Larutan tepu', 'Larutan yang tidak boleh melarutkan lagi zat terlarut pada suhu itu.'],
+      ['Mendakan', 'Pepejal tidak larut yang terbentuk apabila dua larutan dicampur.'],
+      ['Analisis kualitatif', 'Mengenal pasti ion atau gas dalam sampel melalui ujian dan pemerhatian.'],
+      ['Reagen berlebihan', 'Reagen ditambah banyak sehingga mendakan mungkin larut semula.']
+    ],
+    formulas: [
+      ['pH', 'pH = -log[H<sup>+</sup>]', 'pH 1 = 0.1 mol dm<sup>-3</sup> HCl'],
+      ['[H<sup>+</sup>] daripada pH', '[H<sup>+</sup>] = 10<sup>-pH</sup> mol dm<sup>-3</sup>', ''],
+      ['pOH dan pH', 'pH + pOH = 14', 'pada 25 °C'],
+      ['Mol (larutan)', 'n = MV / 1000', 'V dalam cm<sup>3</sup>'],
+      ['Kemolaran', 'M = n / V', 'V dalam dm<sup>3</sup>'],
+      ['Jisim kepada kemolaran', 'M = (jisim / JMR) ÷ V', ''],
+      ['Pencairan', 'M<sub>1</sub>V<sub>1</sub> = M<sub>2</sub>V<sub>2</sub>', 'mol tidak berubah'],
+      ['Pentitratan', 'M<sub>a</sub>V<sub>a</sub> / M<sub>b</sub>V<sub>b</sub> = a / b', 'a, b = koefisien persamaan'],
+      ['Peneutralan', 'H<sup>+</sup> + OH<sup>-</sup> → H<sub>2</sub>O', 'persamaan ion']
+    ],
+    tables: [
+      { title: 'Ujian kation: NaOH / NH<sub>3</sub> berlebihan', head: ['Kation', 'NaOH', 'NH<sub>3</sub>'], rows: [
+        ['Ca<sup>2+</sup>', 'Putih; tidak larut', 'Tiada mendakan'],
+        ['Mg<sup>2+</sup>', 'Putih; tidak larut', 'Putih; tidak larut'],
+        ['Al<sup>3+</sup>, Pb<sup>2+</sup>', 'Putih; larut', 'Putih; tidak larut'],
+        ['Zn<sup>2+</sup>', 'Putih; larut', 'Putih; larut'],
+        ['Fe<sup>2+</sup> / Fe<sup>3+</sup>', 'Hijau / perang; tidak larut', 'Hijau / perang; tidak larut'],
+        ['Cu<sup>2+</sup>', 'Biru; tidak larut', 'Biru; larut (biru tua)']
+      ] }
+    ],
+    tips: [
+      'Tulis unit dan gunakan isi padu dalam dm<sup>3</sup> atau cm<sup>3</sup> dengan konsisten.',
+      'Bezakan kekuatan (pengionan) dengan kepekatan (mol dm<sup>-3</sup>) dalam setiap jawapan.',
+      'Pemerhatian analisis kualitatif: nyatakan warna, keadaan fizikal dan keterlarutan dalam reagen berlebihan.',
+      'Rujuk jadual keterlarutan sebelum memilih kaedah penyediaan garam.'
+    ]
+  },
+  why: {
+    'b6n1q1': ['OH<sup>-</sup> ialah ion yang dihasilkan oleh alkali, bukan asid.', null, 'Cl<sup>-</sup> hanya wujud dalam HCl; asid sulfurik atau etanoik tidak menghasilkannya, maka bukan ion sentiasa ada.', 'Ion oksonium (H<sub>3</sub>O<sup>+</sup>) ialah H<sup>+</sup> yang berhidrat; ia mengandungi H<sup>+</sup>, jadi "tanpa H<sup>+</sup>" salah.'],
+    'b6n1q3': ['Litmus merah kekal merah dalam asid atau neutral, bukan dalam alkali yang mengandungi OH<sup>-</sup>.', null, 'Litmus bukan penunjuk yang menjadi tidak berwarna; ia sentiasa berwarna merah atau biru.', 'Hijau ialah warna penunjuk universal dalam larutan neutral, bukan warna litmus.'],
+    'b6n1q5': ['Empat ialah bilangan semua atom H, tetapi tiga daripadanya terikat pada karbon dan tidak mengion.', 'Tiga atom H dalam kumpulan -CH<sub>3</sub> tidak mengion; hanya H pada -COOH menjadi H<sup>+</sup>.', 'Dua akan benar jika dua H mengion seperti H<sub>2</sub>SO<sub>4</sub>, tetapi etanoik hanya melepaskan satu H<sup>+</sup>.', null],
+    'b6n1q7': ['NaOH ialah alkali; tanpa air ia tidak menunjukkan sifat alkali, tetapi tetap bukan "bukan alkali".', null, 'NaOH pepejal ialah sebatian ion yang mengandungi OH<sup>-</sup>; ion itu hanya tidak bebas bergerak.', 'Litmus merah bertindak balas dengan ion OH<sup>-</sup> alkali; kekuatan asid tidak berkaitan di sini.'],
+    'b6n1q8': ['Zink dengan asid tidak menghasilkan CO<sub>2</sub>; karbon dioksida terhasil daripada asid dengan karbonat.', null, 'Oksigen tidak terhasil daripada tindak balas logam dengan asid; kayu berbara ialah ujian O<sub>2</sub>.', 'Gas hidrogen betul, tetapi air kapur keruh ialah ujian CO<sub>2</sub>; ujian H<sub>2</sub> ialah bunyi "pop".'],
+    'b6n1q10': ['Magnesium sangat reaktif dan menyesarkan H<sub>2</sub> daripada asid cair dengan cepat.', 'Zink berada di atas hidrogen dalam siri kereaktifan, maka ia menghasilkan H<sub>2</sub>.', 'Besi juga di atas hidrogen, maka ia menghasilkan H<sub>2</sub> walaupun perlahan.', null],
+    'b6n1q12': ['Metilbenzena tidak menghalang tindak balas; ia pelarut organik tanpa air, maka tiada pengionan berlaku.', null, 'Pengionan bergantung pada kehadiran air, bukan suhu tinggi; larutan akueus menjadi berasid pada suhu bilik.', 'Metilbenzena tidak bertindak balas dengan litmus; litmus kekal biru kerana tiada ion H<sup>+</sup>.'],
+    'b6n1q13': ['Asid dengan karbonat menghasilkan CO<sub>2</sub> dan air, bukan hidrogen; H<sub>2</sub> hanya daripada logam.', null, 'Formula garam ZnCl salah kerana Zn<sup>2+</sup> memerlukan dua Cl<sup>-</sup>; persamaan juga tidak seimbang.', 'Persamaan ini tidak mengandungi CO<sub>2</sub> dan atom C serta O tidak seimbang.'],
+    'b6n2q1': ['Larutan neutral mempunyai pH 7 tepat; pH 3 kurang daripada 7.', 'pH 3 kurang daripada 7, bukan lebih; larutan beralkali mempunyai pH lebih daripada 7.', null, 'Semua larutan akueus mengandungi ion H<sup>+</sup>; pH 3 bermakna [H<sup>+</sup>] ialah 10<sup>-3</sup> mol dm<sup>-3</sup>.'],
+    'b6n2q3': ['Merah menunjukkan larutan berasid kuat (pH 1 hingga 3), sedangkan air suling neutral.', null, 'Biru menunjukkan alkali (pH 9 hingga 11); air suling tidak beralkali.', 'Kuning menunjukkan asid lemah (pH kira-kira 5 hingga 6), bukan air suling.'],
+    'b6n2q4': ['NaOH mengion lengkap dalam air, maka ia alkali kuat.', 'KOH mengion lengkap dalam air, maka ia alkali kuat.', null, 'Ba(OH)<sub>2</sub> mengion lengkap, maka ia alkali kuat; ia dibesarkan oleh dua OH<sup>-</sup> tetapi itu kebesan, bukan kelemahan.'],
+    'b6n2q9': ['Keduanya monobes (satu H<sup>+</sup> per molekul), maka kebesan tidak menerangkan perbezaan pH.', null, 'Asid etanoik menghasilkan H<sup>+</sup> secara separa; ia bukan tidak menghasilkannya sama sekali.', 'Kepekatan kedua-duanya sama (0.1 mol dm<sup>-3</sup>); pengionan yang berbeza, bukan kepekatan.'],
+    'b6n2q10': ['Dua kali ganda mengandaikan hubungan linear, tetapi skala pH ialah logaritma.', null, 'Arahnya terbalik: pH lebih rendah bermakna [H<sup>+</sup>] lebih tinggi, jadi X yang lebih besar.', 'Dua puluh kali ganda tidak sepadan; beza 2 unit pH bermakna 10<sup>2</sup> = 100 kali, bukan 2 × 10.'],
+    'b6n2q11': ['pH yang lebih rendah akibat kepekatan yang tinggi, bukan kekuatan; asid etanoik hanya mengion separa.', null, 'Keduanya tidak sama kuat: HCl mengion lengkap, asid etanoik hanya separa.', 'HCl 0.001 mol dm<sup>-3</sup> jauh lebih cair daripada asid etanoik 1.0 mol dm<sup>-3</sup>.'],
+    'b6n3q1': ['g dm<sup>-3</sup> ialah unit kepekatan dalam jisim, bukan kemolaran yang dalam mol.', null, 'mol g<sup>-1</sup> ialah songsangan jisim molar, bukan per isi padu larutan.', 'cm<sup>3</sup> mol<sup>-1</sup> ialah unit isi padu molar gas.'],
+    'b6n3q3': ['Larutan piawai boleh pekat atau cair; yang penting kepekatannya diketahui tepat.', null, 'pH 7 bermaksud neutral, bukan piawai; larutan piawai boleh berasid atau beralkali.', 'Pencairan sepuluh kali ialah proses; larutan yang dicairkan hanya piawai jika kepekatannya tepat diketahui.'],
+    'b6n3q9': ['Pembilasan tidak bertujuan menyejukkan larutan; tujuannya mengelakkan kehilangan zat terlarut.', null, 'Pembilasan tidak menambah kepekatan; ia hanya memastikan semua zat terlarut masuk ke kelalang.', 'Mengelakkan penyejatan ialah tugas sumbat kelalang, bukan pembilasan bikar.'],
+    'b6n3q12': ['pH tidak menjadi 0.1: pH ialah -log[H<sup>+</sup>], bukan [H<sup>+</sup>] itu sendiri.', null, 'pH 10 salah; pencairan 10 kali menaikkan pH hanya 1 unit kerana skala logaritma.', 'Pencairan mengurangkan [H<sup>+</sup>] daripada 0.1 kepada 0.01, maka pH berubah.'],
+    'b6n3q13': ['Air bilasan yang tertinggal mengubah kepekatan; air tidak berzat terlarut tetapi ia menambah isi padu.', null, 'Air menambah pelarut, maka larutan menjadi lebih cair, bukan lebih pekat.', 'Pipet tetap mengambil isi padu ditentukan oleh tanda graduasi; masalah ialah kepekatan, bukan isi padu.'],
+    'b6n4q1': ['Peneutralan menghasilkan air juga: H<sup>+</sup> + OH<sup>-</sup> → H<sub>2</sub>O.', null, 'Hidrogen terhasil apabila asid bertindak balas dengan logam, bukan dengan alkali.', 'CO<sub>2</sub> hanya terhasil jika bes ialah karbonat, bukan alkali.'],
+    'b6n4q3': ['Ini perubahan apabila alkali ditambah ke dalam asid; arah pentitratan di sini asid ke dalam alkali.', null, 'Fenolftalein tidak kuning dalam alkali; ia merah jambu dalam alkali dan tidak berwarna dalam asid.', 'Biru kepada hijau ialah perubahan penunjuk universal atau BTB, bukan fenolftalein.'],
+    'b6n4q4': ['Air suling tidak meneutralkan alkali kerana air neutral.', null, 'Bilangan mol alkali ditentukan oleh larutan dalam pipet; air suling di kelalang tidak mengubahnya, jadi kemolaran tidak berubah.', 'Penunjuk berubah warna kerana pH, bukan kerana larutan alkali di dinding kelalang.'],
+    'b6n4q5': ['H<sup>+</sup> + 2OH<sup>-</sup> → H<sub>2</sub>O tidak seimbang: satu H<sup>+</sup> hanya memerlukan satu OH<sup>-</sup>.', null, 'K<sub>2</sub>SO<sub>4</sub> larut dan kekal sebagai ion penonton, bukan mendakan.', 'H<sub>2</sub>SO<sub>4</sub> mengion kepada H<sup>+</sup> dan SO<sub>4</sub><sup>2-</sup> dalam air; ia tidak ditulis sebagai molekul dalam persamaan ion.'],
+    'b6n4q8': ['22.35 ialah purata 22.30 dan 22.40 sahaja, mengabaikan titratan tepat ketiga.', 'Nilai 22.60 diperoleh jika titratan kasar 23.40 dimasukkan ke dalam purata empat bacaan.', null, '23.40 ialah titratan kasar; ia tidak digunakan dalam pengiraan.'],
+    'b6n4q12': ['Alkali tambahan memerlukan lebih asid, bukan kurang, maka kemolaran yang dikira tidak mungkin lebih rendah.', null, 'Ada kesan: mol NaOH tambahan memerlukan lebih asid.', 'Kesan boleh ditentukan: kemolaran dikira terlalu tinggi kerana mol alkali bertambah.'],
+    'b6n5q1': ['Garam menggantikan H<sup>+</sup> asid, bukan OH<sup>-</sup>; takrif ini terbalik.', null, 'Ini takrif asid, bukan garam.', 'Garam terbentuk daripada asid dan bes, bukan daripada dua logam.'],
+    'b6n5q3': ['NaCl larut kerana semua garam natrium larut.', 'K<sub>2</sub>CO<sub>3</sub> larut kerana semua garam kalium larut; hanya karbonat lain yang tidak larut.', null, 'MgSO<sub>4</sub> larut; hanya PbSO<sub>4</sub>, BaSO<sub>4</sub> dan CaSO<sub>4</sub> tidak larut.'],
+    'b6n5q4': ['Logam kalium terlalu reaktif dan berbahaya dengan asid; kaedah ini tidak selamat.', 'K<sub>2</sub>CO<sub>3</sub> larut, maka berlebihan tidak boleh dibuang dengan penurasan.', null, 'BaSO<sub>4</sub> tidak larut dan bukan larutan; mencampurkannya dengan KCl tidak menghasilkan K<sub>2</sub>SO<sub>4</sub> kerana tiada tindak balas berlaku.'],
+    'b6n5q5': [null, 'Berlebihan tidak menambah kepekatan; ia dikeluarkan dengan penurasan dan tidak larut.', 'CuO bertindak balas sebagai bes, bukan mangkin; ia habis digunakan.', 'Saiz hablur bergantung pada kadar penghabluran, bukan jumlah CuO berlebihan.'],
+    'b6n5q6': [null, 'PbCO<sub>3</sub> tidak larut, maka ia tidak boleh menjadi sumber Pb<sup>2+</sup> dalam larutan; HCl berlebihan tidak menyelesaikan masalah ini.', 'Pb dengan HCl cair hanya memberi PbCl<sub>2</sub> tidak larut yang menyalut logam dan menghentikan tindak balas; ini bukan kaedah mendakan yang bersih.', 'PbSO<sub>4</sub> tidak larut, maka ia tidak boleh menyediakan ion Pb<sup>2+</sup> bebas.'],
+    'b6n5q9': [null, 'Kuprum kurang reaktif, bukan terlalu reaktif; asid pekat tidak diperlukan.', 'CuCl<sub>2</sub> larut, maka penguraian ganda dua tidak sesuai kerana tiada mendakan terbentuk.', 'Natrium hidroksida tidak menghasilkan CuCl<sub>2</sub>; ia menghasilkan Cu(OH)<sub>2</sub> yang tidak larut.'],
+    'b6n5q10': ['Ag<sup>+</sup> + CO<sub>3</sub><sup>2-</sup> → Ag<sub>2</sub>CO<sub>3</sub> tidak seimbang kerana perlu dua Ag<sup>+</sup> bagi satu CO<sub>3</sub><sup>2-</sup>.', null, 'Ini persamaan kimia penuh, bukan persamaan ion yang diminta.', 'Persamaan 2Ag<sup>+</sup> + 2CO<sub>3</sub><sup>2-</sup> tidak seimbang kerana Ag<sub>2</sub>CO<sub>3</sub> hanya mengandungi satu CO<sub>3</sub>.'],
+    'b6n5q13': ['PbI tidak seimbang: Pb<sup>2+</sup> memerlukan dua I<sup>-</sup>; nisbah mol ialah 1 : 2, bukan 1 : 1.', null, 'Pb<sub>2</sub>I tidak sepadan: ia mengandaikan 2 : 1, songsang daripada nisbah mol 1 : 2.', 'PbI<sub>3</sub> mengandaikan 1 : 3, tetapi data memberi 0.0025 : 0.0050 iaitu 1 : 2.'],
+    'b6n6q1': ['Oksigen tidak mengeruhkan air kapur; ia menyalakan semula kayu berbara.', 'Hidrogen tidak bertindak balas dengan air kapur; ia memberi bunyi "pop".', null, 'Ammonia beralkali dan menukar litmus merah lembap menjadi biru, bukan mengeruhkan air kapur.'],
+    'b6n6q4': ['Mendakan putih dengan AgNO<sub>3</sub> ialah ujian bagi ion Cl<sup>-</sup> selepas HNO<sub>3</sub>.', 'Cincin perang dengan FeSO<sub>4</sub> ialah ujian bagi ion NO<sub>3</sub><sup>-</sup>.', null, 'BaCl<sub>2</sub> dengan HCl memberi mendakan putih BaSO<sub>4</sub> untuk ion sulfat.'],
+    'b6n6q5': ['Asid nitrik tidak menukar Cl<sup>-</sup> kepada Cl<sub>2</sub>; ia hanya menyingkirkan karbonat.', null, 'Asid tidak mempercepat pembentukan AgCl; ia menghalang gangguan Ag<sub>2</sub>CO<sub>3</sub>.', 'Larutan sampel tidak perlu dinyahwarnakan; tujuan asid ialah menyingkirkan ion yang mengganggu.'],
+    'b6n6q6': ['Mendakan putih bukan warna Cu<sup>2+</sup>; mendakan putih ialah ciri Al<sup>3+</sup> atau Mg<sup>2+</sup>.', null, 'Mendakan hijau ialah ciri Fe<sup>2+</sup>, bukan Cu<sup>2+</sup>.', 'Ada perubahan: mendakan biru terbentuk kemudian larut dalam NH<sub>3</sub> berlebihan.'],
+    'b6n6q7': ['NaOH memberi mendakan putih tidak larut dengan kedua-dua ion, maka tidak membezakan.', null, 'KI tidak memberi mendakan dengan Ca<sup>2+</sup> mahupun Mg<sup>2+</sup>; ia hanya berguna untuk Pb<sup>2+</sup>.', 'AgNO<sub>3</sub> menguji anion, bukan kation Ca<sup>2+</sup> dan Mg<sup>2+</sup>.'],
+    'b6n6q8': [null, 'NaOH tanpa pemanasan atau litmus lembap tidak mengesan NH<sub>4</sub><sup>+</sup>; mendakan putih ciri kation logam.', 'AgNO<sub>3</sub> memberi mendakan putih dengan Cl<sup>-</sup>, bukan ujian NH<sub>4</sub><sup>+</sup>.', 'KI memberi mendakan kuning dengan Pb<sup>2+</sup>, bukan NH<sub>4</sub><sup>+</sup>.'],
+    'b6n6q10': ['CuSO<sub>4</sub> berwarna biru dan memberi mendakan biru dengan NaOH, bukan hijau.', null, 'FeCl<sub>2</sub> memberi mendakan hijau tetapi tiada mendakan putih dengan BaCl<sub>2</sub>; ia mengandungi Cl<sup>-</sup>, bukan sulfat.', 'ZnSO<sub>4</sub> tidak berwarna dan memberi mendakan putih dengan NaOH yang larut berlebihan.'],
+    'b6n6q11': ['PbCl<sub>2</sub> tidak larut dalam air dan Pb<sup>2+</sup> tidak larut dalam NH<sub>3</sub> berlebihan.', 'Al<sup>3+</sup> larut dalam NaOH berlebihan tetapi tidak dalam NH<sub>3</sub> berlebihan.', null, 'Mg<sup>2+</sup> memberi mendakan putih yang tidak larut dalam kedua-dua reagen berlebihan.'],
+    'b6n6q13': [null, 'Al<sup>3+</sup> tidak membentuk mendakan dengan I<sup>-</sup>; Pb<sup>2+</sup> yang memberi PbI<sub>2</sub> kuning, bukan sebaliknya.', 'HNO<sub>3</sub> cair melarutkan kedua-dua mendakan hidroksida, maka tidak membezakan.', 'Memanaskan larutan tidak memberi perubahan warna khas untuk Al<sup>3+</sup>; kedua-dua tidak berwarna.']
+  }
+};
