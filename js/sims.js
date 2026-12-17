@@ -227,5 +227,135 @@
     host.querySelector('#rs').onclick = () => { rows = []; spawn(); mark(); note = { k: 'reset' }; refresh(); };
     spawn(); refresh(); loop();
   }
-  window.Sims = { balance, shells, collide };
+  // ---------------- 4. mole calculator & converter ----------------
+  Object.assign(AR, { Br: 80, I: 127, Ag: 108, Pb: 207, Ba: 137, Mn: 55, Sn: 119, Sr: 88 });
+  const NA = 6.02e23, METALS = ['Li', 'Be', 'Na', 'Mg', 'Al', 'K', 'Ca', 'Fe', 'Cu', 'Zn', 'Ag', 'Pb', 'Ba', 'Mn', 'Sn', 'Sr'];
+  const GASES = ['H2', 'He', 'N2', 'O2', 'F2', 'Cl2', 'Ne', 'Ar', 'CO', 'CO2', 'NH3', 'CH4', 'HCl', 'SO2', 'NO2', 'NO', 'H2S', 'C2H4', 'C3H8', 'C2H6'];
+  const supn = (e) => sup(String(e).replace('-', '−'));
+  const sci = (x) => { if (x === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); return (+m.toFixed(2)) + ' × 10' + supn(e); };
+  const fmt = (x) => { if (!isFinite(x)) return '—'; const a = Math.abs(x); if (a !== 0 && (a >= 1e5 || a < 1e-3)) return sci(x); return String(+x.toPrecision(3)); };
+  const parseVal = (s) => { s = String(s).trim().replace(/\s+/g, '').replace(',', '.').replace(/[×x*]10\^?(-?\d+)/i, 'e$1'); const v = Number(s); return s !== '' && isFinite(v) && v > 0 ? v : null; };
+  const unknownEl = (f) => Object.keys(count(f)).filter((k) => !(k in AR));
+  const validF = (f) => /^[A-Za-z0-9()]+$/.test(f) && /^[A-Z(]/.test(f) && !/\(\)/.test(f) && (f.match(/\(/g) || []).length === (f.match(/\)/g) || []).length;
+  const isGas = (f) => GASES.indexOf(f) >= 0;
+  function entity(f) {
+    const c = count(f), ks = Object.keys(c);
+    if (ks.length === 1) return c[ks[0]] > 1 ? 'molekul' : 'atom';
+    return ks.some((k) => METALS.indexOf(k) >= 0) ? 'unit formula' : 'molekul';
+  }
+  function solveMole(f, kind, val, Vm) { const M = mr(f); const n = kind === 'mass' ? val / M : kind === 'mol' ? val : kind === 'part' ? val / NA : val / Vm; return { M, n, m: n * M, N: n * NA, V: n * Vm }; }
+  function moleSteps(f, kind, val, Vm, gasOk) {
+    const s = solveMole(f, kind, val, Vm), c = count(f), ks = Object.keys(c), ent = entity(f), st = [];
+    const parts = ks.map((k) => (c[k] > 1 ? '(' + c[k] + ' × ' + AR[k] + ')' : String(AR[k])));
+    st.push('<b>Jisim molar (M)</b> bagi ' + fh(f) + (ks.length === 1 && c[ks[0]] === 1 ? ' = JAR ' + ks[0] + ' = ' : ' = ' + parts.join(' + ') + ' = ') + '<b>' + fmt(s.M) + ' g mol' + supn(-1) + '</b>');
+    if (kind === 'mass') st.push('<b>Jisim → mol:</b> n = m ÷ M = ' + fmt(val) + ' ÷ ' + fmt(s.M) + ' = <b>' + fmt(s.n) + ' mol</b>');
+    else if (kind === 'part') st.push('<b>Bilangan ' + ent + ' → mol:</b> n = N ÷ N<sub>A</sub> = ' + fmt(val) + ' ÷ ' + sci(NA) + ' = <b>' + fmt(s.n) + ' mol</b>');
+    else if (kind === 'vol') st.push('<b>Isi padu gas → mol:</b> n = V ÷ V<sub>m</sub> = ' + fmt(val) + ' ÷ ' + Vm + ' = <b>' + fmt(s.n) + ' mol</b>');
+    else st.push('<b>Mol diberi:</b> n = <b>' + fmt(val) + ' mol</b> (tiada penukaran diperlukan)');
+    if (kind !== 'mass') st.push('<b>Mol → jisim:</b> m = n × M = ' + fmt(s.n) + ' × ' + fmt(s.M) + ' = <b>' + fmt(s.m) + ' g</b>');
+    if (kind !== 'part') st.push('<b>Mol → bilangan ' + ent + ':</b> N = n × N<sub>A</sub> = ' + fmt(s.n) + ' × ' + sci(NA) + ' = <b>' + fmt(s.N) + '</b>');
+    if (kind !== 'vol') st.push(gasOk ? '<b>Mol → isi padu gas:</b> V = n × V<sub>m</sub> = ' + fmt(s.n) + ' × ' + Vm + ' = <b>' + fmt(s.V) + ' dm' + sup(3) + '</b>' : '<b>Isi padu gas:</b> ' + fh(f) + ' bukan gas pada keadaan bilik, maka rumus V = n × V<sub>m</sub> tidak digunakan.');
+    if (ks.length > 1 || c[ks[0]] > 1) st.push('<b>Bilangan atom setiap unsur</b> = bilangan ' + ent + ' × bilangan atom dalam satu ' + ent + ': ' + ks.map((k) => k + ' = ' + fmt(s.N) + ' × ' + c[k] + ' = <b>' + fmt(s.N * c[k]) + '</b>').join('; '));
+    return { s, st, ent };
+  }
+  function moleMapSVG(kind) {
+    const O = [150, 92], N = { mass: [150, 26, 'Jisim (g)'], part: [250, 158, 'Bil. zarah'], vol: [50, 158, 'Isi padu gas'] }, src = kind === 'mol' ? null : kind;
+    const lab = { mass: ['÷ M', '× M'], part: ['÷ N<tspan font-size="8" dy="2">A</tspan>', '× N<tspan font-size="8" dy="2">A</tspan>'], vol: ['÷ V<tspan font-size="8" dy="2">m</tspan>', '× V<tspan font-size="8" dy="2">m</tspan>'] };
+    let h = '<defs><marker id="mg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" class="mmk"/></marker><marker id="ma" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" class="mma"/></marker><marker id="mb" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8z" class="mmb"/></marker></defs>';
+    Object.keys(N).forEach((k) => {
+      const p = N[k], dx = p[0] - O[0], dy = p[1] - O[1], d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d, px = -uy, py = ux, a0 = 36, a1 = d - (k === 'mass' ? 20 : 24);
+      const arrow = (off, from, to, cls, mk) => '<path d="M' + (O[0] + ux * from + px * off) + ' ' + (O[1] + uy * from + py * off) + 'L' + (O[0] + ux * to + px * off) + ' ' + (O[1] + uy * to + py * off) + '" class="mme ' + cls + '" marker-end="url(#' + mk + ')"/>';
+      const into = src === k, outof = src !== null && src !== k;   // node -> mol  /  mol -> node
+      h += arrow(-6, a1, a0, into ? 'on1' : '', into ? 'ma' : 'mg') + arrow(6, a0, a1, (src === null || outof) ? (outof || src === null ? 'on2' : '') : '', (outof) ? 'mb' : 'mg');
+      const mx = O[0] + ux * (a0 + a1) / 2, my = O[1] + uy * (a0 + a1) / 2;
+      h += '<text x="' + (mx + px * -20) + '" y="' + (my + py * -20 + 3) + '" class="st mml' + (into ? ' on1' : '') + '" text-anchor="middle">' + lab[k][0] + '</text><text x="' + (mx + px * 20) + '" y="' + (my + py * 20 + 3) + '" class="st mml' + (outof ? ' on2' : '') + '" text-anchor="middle">' + lab[k][1] + '</text>';
+    });
+    Object.keys(N).forEach((k) => { const p = N[k]; h += '<rect x="' + (p[0] - 42) + '" y="' + (p[1] - 14) + '" width="84" height="28" rx="9" class="mmn' + (src === k ? ' src' : '') + '"/><text x="' + p[0] + '" y="' + (p[1] + 4) + '" text-anchor="middle" class="st b">' + p[2] + '</text>'; });
+    h += '<circle cx="' + O[0] + '" cy="' + O[1] + '" r="28" class="mmc"/><text x="' + O[0] + '" y="' + (O[1] + 5) + '" text-anchor="middle" class="st b mmct">Mol (n)</text>';
+    return '<svg viewBox="0 0 300 184" role="img" aria-label="peta mol" class="xsvg">' + h + '</svg>';
+  }
+  function mole(host, X) {
+    const ms = X.lang === 'ms';
+    const T = ms ? { calc: 'Kalkulator', prac: 'Latihan', formula: 'Formula bahan', known: 'Kuantiti yang diberi', value: 'Nilai', mass: 'Jisim (g)', mol: 'Mol', part: 'Zarah', vol: 'Isi padu gas (dm³)', vm: 'Isi padu molar (V<sub>m</sub>)', room: 'Suhu bilik 24', stp: 'STP 22.4', res: 'Keputusan', given: 'diberi', steps: 'Langkah pengiraan', bad: 'Formula tidak sah. Contoh: H2O, Ca(OH)2, Al2O3.', unk: 'Unsur tidak dikenali: ', nogas: 'Bukan gas', newq: 'Soalan baharu', check: 'Semak', hint: 'Petunjuk', answer: 'Jawapan anda', right: 'Betul!', wrong: 'Belum tepat.', correctIs: 'Jawapan', showAns: 'Lihat langkah', score: 'Betul', ph: 'cth 0.5 atau 3.01e23', volOnlyGas: 'Isi padu molar hanya untuk gas.' }
+      : { calc: 'Calculator', prac: 'Practice', formula: 'Substance formula', known: 'Quantity you know', value: 'Value', mass: 'Mass (g)', mol: 'Moles', part: 'Particles', vol: 'Gas volume (dm³)', vm: 'Molar volume (V<sub>m</sub>)', room: 'Room temp 24', stp: 'STP 22.4', res: 'Results', given: 'given', steps: 'Working (step by step)', bad: 'Invalid formula. Examples: H2O, Ca(OH)2, Al2O3.', unk: 'Unknown element: ', nogas: 'Not a gas', newq: 'New question', check: 'Check', hint: 'Hint', answer: 'Your answer', right: 'Correct!', wrong: 'Not quite.', correctIs: 'Answer', showAns: 'Show working', score: 'Correct', ph: 'e.g. 0.5 or 3.01e23', volOnlyGas: 'Molar volume only applies to gases.' };
+    let tab = 'calc', f = 'H2O', kind = 'mass', val = '36', Vm = 24, pq = null, sc = [0, 0], shown = false;
+    const CH = ['H2O', 'CO2', 'NaCl', 'CaCO3', 'Mg', 'O2', 'NH3', 'Al2O3', 'H2SO4', 'Cu(NO3)2'], SUBS = ['H2O', 'CO2', 'NaCl', 'CaCO3', 'O2', 'NH3', 'Mg', 'Al2O3', 'H2SO4', 'CH4', 'CuO', 'Fe', 'N2', 'HCl', 'NaOH', 'MgO', 'SO2', 'Ca(OH)2'], NS = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 1.5, 2, 3, 4];
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const KINDS = [['mass', T.mass], ['mol', T.mol], ['part', T.part], ['vol', T.vol]];
+    function shell() {
+      host.innerHTML = '<div class="card sim"><div class="seg modetab" role="tablist"><button data-m="calc" class="' + (tab === 'calc' ? 'on' : '') + '">🧮 ' + T.calc + '</button><button data-m="prac" class="' + (tab === 'prac' ? 'on' : '') + '">✏️ ' + T.prac + '</button></div><div id="mbody"></div></div><div id="mout"></div>';
+      body();
+    }
+    function body() {
+      const b = host.querySelector('#mbody');
+      if (tab === 'calc') {
+        b.innerHTML = '<label class="fld"><b>' + T.formula + '</b><input id="mf" type="text" value="' + f + '" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="24"></label><div class="chips">' + CH.map((x) => '<button class="chip" data-f="' + x + '">' + fh(x) + '</button>').join('') + '</div>' +
+          '<div class="fld"><b>' + T.known + '</b><div class="seg kseg" role="group">' + KINDS.map((k) => '<button data-k="' + k[0] + '" class="' + (kind === k[0] ? 'on' : '') + '">' + k[1].replace(/ \(.*\)/, '') + '</button>').join('') + '</div></div>' +
+          '<label class="fld"><b>' + T.value + ' <span class="muted" id="munit"></span></b><input id="mv" type="text" inputmode="decimal" value="' + val + '" placeholder="' + T.ph + '" autocomplete="off" autocapitalize="none" spellcheck="false"></label>' +
+          '<div class="fld"><b>' + T.vm + '</b><div class="seg vseg" role="group"><button data-vm="24" class="' + (Vm === 24 ? 'on' : '') + '">' + T.room + '</button><button data-vm="22.4" class="' + (Vm === 22.4 ? 'on' : '') + '">' + T.stp + '</button></div></div>';
+        calc();
+      } else { prac(); }
+    }
+    const unitOf = () => ({ mass: 'g', mol: 'mol', part: '', vol: 'dm³' })[kind];
+    function calc() {
+      const out = host.querySelector('#mout'), u = host.querySelector('#munit'); if (u) u.textContent = unitOf() ? '(' + unitOf() + ')' : '';
+      if (!validF(f)) { out.innerHTML = '<div class="card"><p class="fb no">' + T.bad + '</p></div>'; return; }
+      const uk = unknownEl(f); if (uk.length) { out.innerHTML = '<div class="card"><p class="fb no">' + T.unk + uk.join(', ') + '</p></div>'; return; }
+      const v = parseVal(val); if (v === null) { out.innerHTML = '<div class="card"><p class="muted">' + T.ph + '</p></div>'; return; }
+      const gas = isGas(f); if (kind === 'vol' && !gas) { out.innerHTML = '<div class="card"><p class="fb no">' + T.volOnlyGas + ' (' + fh(f) + ')</p></div>'; return; }
+      const r = moleSteps(f, kind, v, Vm, gas), s = r.s;
+      const row = (k, lbl, x, unit) => '<tr class="' + (k === kind ? 'given' : '') + '"><th>' + lbl + '</th><td><b>' + x + '</b> ' + unit + '</td><td>' + (k === kind ? T.given : '') + '</td></tr>';
+      const table = '<div class="card"><h3>📋 ' + T.res + ' — ' + fh(f) + '</h3><div class="tw"><table class="mres"><tbody>' + row('mass', ms ? 'Jisim' : 'Mass', fmt(s.m), 'g') + row('mol', 'Mol', fmt(s.n), 'mol') + row('part', (ms ? 'Bilangan ' : 'Number of ') + r.ent, fmt(s.N), '') + row('vol', ms ? 'Isi padu gas' : 'Gas volume', gas ? fmt(s.V) : '— (' + T.nogas + ')', gas ? 'dm' + sup(3) : '') + '</tbody></table></div></div>';
+      const stepsCard = '<div class="card"><h3>🧾 ' + T.steps + '</h3><ol class="wsteps">' + r.st.map((x) => '<li>' + x + '</li>').join('') + '</ol></div>';
+      const c = count(f), bul = [];
+      bul.push('<b>Mol ialah jambatan.</b> Tukar kuantiti yang diberi kepada <b>mol</b> dahulu, kemudian tukar mol kepada kuantiti yang dikehendaki. Jalan anda: <b>' + ({ mass: 'jisim → mol → zarah / isi padu', mol: 'mol → jisim / zarah / isi padu', part: 'zarah → mol → jisim / isi padu', vol: 'isi padu → mol → jisim / zarah' })[kind] + '</b>.');
+      bul.push('1 mol ' + fh(f) + ' mengandungi <b>6.02 × 10' + sup(23) + ' ' + r.ent + '</b> dan berjisim <b>' + fmt(s.M) + ' g</b>.' + (Object.keys(c).length === 1 && c[Object.keys(c)[0]] > 1 ? ' Satu molekul ' + fh(f) + ' ada ' + c[Object.keys(c)[0]] + ' atom, maka 1 mol ada ' + sci(NA * c[Object.keys(c)[0]]) + ' atom.' : ''));
+      bul.push('Semak <b>unit</b>: g ÷ g mol' + supn(-1) + ' = mol dan mol × g mol' + supn(-1) + ' = g. Unit yang betul menunjukkan langkah yang betul.');
+      bul.push(gas ? 'Isi padu molar gas: <b>24 dm³ mol' + supn(-1) + '</b> pada suhu bilik atau <b>22.4 dm³ mol' + supn(-1) + '</b> pada STP (0 °C, 1 atm). Jika isi padu diberi dalam cm³, bahagi dengan 1000 untuk dm³.' : 'Isi padu molar hanya digunakan untuk <b>gas</b>. Pepejal dan cecair tidak mempunyai isi padu molar 24 dm³ mol' + supn(-1) + '.');
+      bul.push('Kesilapan lazim: menggunakan JAR (bukan jisim molar sebatian), menyamakan <b>atom</b> dengan <b>molekul</b>, dan lupa menukar cm³ kepada dm³.');
+      out.innerHTML = table + panel(ms ? 'Bagaimana pengiraan ini dibuat?' : 'How was this calculated?', pts(bul), moleMapSVG(kind)).replace('<h3>🔎', '<h3>🔎') + stepsCard;
+    }
+    function genQ() {
+      const types = ['m2n', 'n2m', 'n2N', 'N2n', 'V2n', 'n2V', 'm2N'], t = pick(types), g = t === 'V2n' || t === 'n2V', fo = g ? pick(['O2', 'CO2', 'NH3', 'CH4', 'N2', 'HCl', 'H2', 'SO2']) : pick(SUBS), M = mr(fo), n = pick(NS), ent = entity(fo), p3 = (x) => +x.toPrecision(3);
+      const ars = Object.keys(count(fo)).map((k) => k + ' = ' + AR[k]).join(', ');
+      let q, kd, given, ans, unit = '';
+      if (t === 'm2n') { given = p3(n * M); ans = given / M; kd = 'mass'; q = 'Berapakah bilangan mol dalam <b>' + given + ' g</b> ' + fh(fo) + '?'; unit = 'mol'; }
+      else if (t === 'n2m') { given = n; ans = n * M; kd = 'mol'; q = 'Hitung jisim <b>' + n + ' mol</b> ' + fh(fo) + '.'; unit = 'g'; }
+      else if (t === 'n2N') { given = n; ans = n * NA; kd = 'mol'; q = 'Berapakah bilangan ' + ent + ' dalam <b>' + n + ' mol</b> ' + fh(fo) + '? <small>(tulis cth 1.2e24)</small>'; }
+      else if (t === 'N2n') { given = p3(n * NA); ans = given / NA; kd = 'part'; q = 'Satu sampel mengandungi <b>' + sci(given) + '</b> ' + ent + ' ' + fh(fo) + '. Berapakah bilangan mol?'; unit = 'mol'; }
+      else if (t === 'V2n') { given = p3(n * 24); ans = given / 24; kd = 'vol'; q = 'Berapakah bilangan mol dalam <b>' + given + ' dm³</b> gas ' + fh(fo) + ' pada suhu bilik?'; unit = 'mol'; }
+      else if (t === 'n2V') { given = n; ans = n * 24; kd = 'mol'; q = 'Hitung isi padu <b>' + n + ' mol</b> gas ' + fh(fo) + ' pada suhu bilik.'; unit = 'dm³'; }
+      else { given = p3(n * M); ans = given / M * NA; kd = 'mass'; q = 'Berapakah bilangan ' + ent + ' dalam <b>' + given + ' g</b> ' + fh(fo) + '? <small>(tulis cth 1.2e24)</small>'; }
+      return { t, f: fo, kd, given, ans, unit, q, cons: '[JAR: ' + ars + (t === 'n2N' || t === 'N2n' || t === 'm2N' ? '; N<sub>A</sub> = 6.02 × 10' + sup(23) + ' mol' + supn(-1) : '') + (g ? '; V<sub>m</sub> = 24 dm³ mol' + supn(-1) : '') + ']' };
+    }
+    function prac() {
+      const b = host.querySelector('#mbody'), out = host.querySelector('#mout'); if (!pq) pq = genQ();
+      b.innerHTML = '<div class="between"><span class="muted">' + T.score + ' ' + sc[0] + '/' + sc[1] + '</span><button class="chip sm" data-pa="new">' + T.newq + '</button></div><div class="qtext">' + pq.q + '</div><p class="muted"><small>' + pq.cons + '</small></p><label class="fld"><b>' + T.answer + (pq.unit ? ' (' + pq.unit + ')' : '') + '</b><input id="pa" type="text" inputmode="decimal" placeholder="' + T.ph + '" autocomplete="off" autocapitalize="none" spellcheck="false"></label><div class="actions row"><button class="btn" data-pa="check">' + T.check + '</button><button class="btn ghost" data-pa="hint">💡 ' + T.hint + '</button></div><div id="pfb"></div>';
+      out.innerHTML = '';
+      if (shown) { const sol = moleSteps(pq.f, pq.kd, pq.given, 24, isGas(pq.f)); out.innerHTML = '<div class="card"><h3>🧾 ' + T.steps + '</h3><ol class="wsteps">' + sol.st.map((x) => '<li>' + x + '</li>').join('') + '</ol></div>'; }
+    }
+    function checkAns() {
+      const v = parseVal(host.querySelector('#pa').value), fb = host.querySelector('#pfb'); if (v === null) { fb.innerHTML = '<p class="fb no">' + T.ph + '</p>'; return; }
+      const ok = Math.abs(v - pq.ans) / pq.ans <= 0.02; sc[1]++; if (ok) sc[0]++;
+      fb.innerHTML = '<p class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + T.right : '✗ ' + T.wrong) + '</b> ' + T.correctIs + ': <b>' + fmt(pq.ans) + '</b> ' + pq.unit + '</p>'; shown = true; prac();
+      host.querySelector('#pfb').innerHTML = '<p class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + T.right : '✗ ' + T.wrong) + '</b> ' + T.correctIs + ': <b>' + fmt(pq.ans) + '</b> ' + pq.unit + '</p>'; host.querySelector('#mbody .between .muted').textContent = T.score + ' ' + sc[0] + '/' + sc[1];
+    }
+    host.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.m) { tab = b.dataset.m; shown = false; shell(); }
+      else if (b.dataset.f) { f = b.dataset.f; const i = host.querySelector('#mf'); if (i) i.value = f; calc(); }
+      else if (b.dataset.k) { kind = b.dataset.k; host.querySelectorAll('.kseg button').forEach((x) => x.classList.toggle('on', x === b)); if (kind === 'part' && val === '36') { val = '6.02e23'; host.querySelector('#mv').value = val; } calc(); }
+      else if (b.dataset.vm) { Vm = +b.dataset.vm; host.querySelectorAll('.vseg button').forEach((x) => x.classList.toggle('on', x === b)); calc(); }
+      else if (b.dataset.pa === 'new') { pq = genQ(); shown = false; prac(); }
+      else if (b.dataset.pa === 'check') checkAns();
+      else if (b.dataset.pa === 'hint') { const fb = host.querySelector('#pfb'); fb.innerHTML = '<div class="box key"><b>💡</b><div>' + ({ m2n: 'n = m ÷ M', n2m: 'm = n × M', n2N: 'N = n × N<sub>A</sub>', N2n: 'n = N ÷ N<sub>A</sub>', V2n: 'n = V ÷ V<sub>m</sub>', n2V: 'V = n × V<sub>m</sub>', m2N: 'jisim → mol (÷ M) → zarah (× N<sub>A</sub>)' })[pq.t] + '</div></div>'; }
+    });
+    host.addEventListener('input', (e) => {
+      if (e.target.id === 'mf') { f = e.target.value.trim(); calc(); } else if (e.target.id === 'mv') { val = e.target.value; calc(); }
+    });
+    host.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'pa') { e.preventDefault(); checkAns(); } });
+    shell();
+  }
+
+  window.Sims = { balance, shells, collide, mole };
 })();

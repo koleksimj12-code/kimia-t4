@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const KEY = 'kimiaT4:v1';
-  const DEF = () => ({ v: 1, lang: 'en', theme: 'auto', openAll: false, xp: 0, streak: { last: null, count: 0, best: 0 }, nodes: {}, cards: {}, ach: {}, exams: {}, days: {}, stats: { answered: 0, correct: 0, sessions: 0, reviews: 0, lab: 0 }, last: null });
+  const DEF = () => ({ v: 1, lang: 'en', theme: 'auto', openAll: false, xp: 0, streak: { last: null, count: 0, best: 0 }, nodes: {}, cards: {}, ach: {}, exams: {}, days: {}, stats: { answered: 0, correct: 0, sessions: 0, reviews: 0, lab: 0 }, last: null, name: '', wg: 0, chal: { best: 0, plays: 0 }, cb: {} });
   let S;
   try { const raw = localStorage.getItem(KEY); S = raw ? Object.assign(DEF(), JSON.parse(raw)) : DEF(); } catch (e) { S = DEF(); }
   const hooks = [];
@@ -143,7 +143,8 @@
     ['master', '⭐', () => Object.keys(S.nodes).some((id) => nodeState(id).level === 'lMastered')],
     ['chapter', '📘', () => chapters.some((c) => chapterProgress(c).done === c.nodes.length)],
     ['perfect', '💎', (ctx) => ctx.perfect], ['q100', '💯', () => S.stats.correct >= 100], ['exam', '🎓', (ctx) => (ctx.exam || 0) >= 80 || Object.values(S.exams).some((e) => e.best >= 80)],
-    ['review', '🧠', () => S.stats.reviews >= 5], ['lab', '🧪', () => S.stats.lab >= 1]
+    ['review', '🧠', () => S.stats.reviews >= 5], ['lab', '🧪', () => S.stats.lab >= 1],
+    ['weekly', '🗓️', () => !!S.wgHit], ['blitz', '⚡', () => !!(S.chal && S.chal.best >= 12)]
   ];
   function checkAch(perfect, exam) {
     const ctx = { perfect, exam }; const out = [];
@@ -173,6 +174,9 @@
     Object.keys(r.days || {}).forEach((d) => { S.days[d] = Math.max(n0(S.days[d]), n0(r.days[d])); });
     Object.keys(r.stats || {}).forEach((k) => { S.stats[k] = Math.max(n0(S.stats[k]), n0(r.stats[k])); });
     if (!S.last && r.last) S.last = r.last;
+    if (!S.name && r.name) S.name = r.name; if (!S.wg && r.wg) S.wg = r.wg; if (r.wgHit) S.wgHit = true;
+    if (r.chal) { S.chal = S.chal || { best: 0, plays: 0 }; S.chal.best = Math.max(S.chal.best || 0, n0(r.chal.best)); S.chal.plays = Math.max(S.chal.plays || 0, n0(r.chal.plays)); }
+    Object.keys(r.cb || {}).forEach((id) => { S.cb = S.cb || {}; S.cb[id] = Object.assign({}, r.cb[id], S.cb[id] || {}); });
     save(); return true;
   }
   const exportData = () => JSON.stringify(S);
