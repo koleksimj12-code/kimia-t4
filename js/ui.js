@@ -72,7 +72,7 @@
       '<div class="stats3"><div><b>🔥 ' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>🎯 ' + Math.min(today, GOAL) + '/' + GOAL + '</b><small>' + t('dailyGoal') + '</small></div><div><b>🧠 ' + Object.keys(s.cards).length + '</b><small>' + t('cardsLearned') + '</small></div></div>' + bar(100 * today / GOAL, 'light') + '</section>' +
       '<a class="card cta go1" style="' + chs(cm.ch) + '" href="#/node/' + cont + '"><div class="ctaic">' + ico(cm.ch) + '</div><div class="grow"><small>' + (s.last ? t('pickUp') : t('noProgress')) + '</small><b>' + rich(cm.node.title) + '</b><span class="go">' + t('continue') + ' ›</span></div></a>' +
       (due ? '<a class="card cta review" href="#/review"><div class="ctaic">🧠</div><div class="grow"><small>' + t('reviewDue') + '</small><b>' + due + ' ' + t('questions') + '</b><span class="go">' + t('reviewStart') + ' ›</span></div></a>' : '') +
-      Rewards.homeCards() + '<h2>' + t('chapters') + '</h2><div class="chapters">' + C.chapters.map((ch) => { const p = C.chapterProgress(ch); return '<a class="card ch" style="' + chs(ch) + '" href="#/ch/' + ch.id + '"><div class="chno">' + ico(ch) + '</div><div class="grow"><small class="bno">' + t('chapter') + ' ' + ch.no + '</small><b>' + esc(ch.title) + '</b><p>' + esc(ch.blurb) + '</p>' + bar(p.pct, 'ac') + '<small>' + p.done + '/' + p.total + ' ' + t('nodeDone') + '</small></div></a>'; }).join('') + '</div>';
+      Rewards.homeCards() + Cards.homeCard() + '<h2>' + t('chapters') + '</h2><div class="chapters">' + C.chapters.map((ch) => { const p = C.chapterProgress(ch); return '<a class="card ch" style="' + chs(ch) + '" href="#/ch/' + ch.id + '"><div class="chno">' + ico(ch) + '</div><div class="grow"><small class="bno">' + t('chapter') + ' ' + ch.no + '</small><b>' + esc(ch.title) + '</b><p>' + esc(ch.blurb) + '</p>' + bar(p.pct, 'ac') + '<small>' + p.done + '/' + p.total + ' ' + t('nodeDone') + '</small></div></a>'; }).join('') + '</div>';
   }
 
   function viewChapter(id) {
@@ -222,7 +222,7 @@
     setNav('me'); const s = S(), acc = s.stats.answered ? Math.round(100 * s.stats.correct / s.stats.answered) : 0;
     const ex = Extra.meCards();
     view().innerHTML = topbar(t('me')) + '<div class="pad">' + ex.account + '<div class="card"><div class="stats3"><div><b>' + s.stats.answered + '</b><small>' + t('answered') + '</small></div><div><b>' + acc + '%</b><small>' + t('accuracy') + '</small></div><div><b>' + s.stats.sessions + '</b><small>' + t('sessions') + '</small></div></div><div class="stats3"><div><b>' + s.xp + '</b><small>XP</small></div><div><b>' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>' + (s.streak.best || 0) + '</b><small>🔥 best</small></div></div></div>' +
-      Rewards.meCards() + '<h2>' + t('achievements') + '</h2><div class="ach">' + C.ACH.map((a) => '<div class="a ' + (s.ach[a[0]] ? 'on' : '') + '"><div class="ic">' + (s.ach[a[0]] ? a[1] : '🔒') + '</div><b>' + t('ach_' + a[0]) + '</b><small>' + t('ach_' + a[0] + '_d') + '</small></div>').join('') + '</div>' +
+      Rewards.meCards() + Cards.homeCard() + '<h2>' + t('achievements') + '</h2><div class="ach">' + C.ACH.map((a) => '<div class="a ' + (s.ach[a[0]] ? 'on' : '') + '"><div class="ic">' + (s.ach[a[0]] ? a[1] : '🔒') + '</div><b>' + t('ach_' + a[0]) + '</b><small>' + t('ach_' + a[0] + '_d') + '</small></div>').join('') + '</div>' +
       '<h2>' + t('settings') + '</h2><div class="card set"><div class="between"><span>' + t('language') + '</span><span class="seg"><button data-act="setlang" data-v="en" class="' + (s.lang === 'en' ? 'on' : '') + '">English</button><button data-act="setlang" data-v="ms" class="' + (s.lang === 'ms' ? 'on' : '') + '">Melayu</button></span></div>' +
       '<div class="between"><span>' + t('theme') + '</span><span class="seg">' + ['auto', 'light', 'dark'].map((x) => '<button data-act="settheme" data-v="' + x + '" class="' + (s.theme === x ? 'on' : '') + '">' + t('theme' + x[0].toUpperCase() + x.slice(1)) + '</button>').join('') + '</span></div>' +
       ex.size + '<label class="between"><span>' + t('openAll') + '</span><input type="checkbox" data-act="openall" ' + (s.openAll ? 'checked' : '') + '></label></div>' +
@@ -274,6 +274,9 @@
     if (a === 'me') return viewMe();
     if (a === 'challenge' || a === 'cert' || a === 'sheets') return Rewards.pages[a]();
     if (a === 'sheet') return Rewards.pages.sheet(b);
+    if (a === 'cards') return Cards.hub();
+    if (a === 'flash') return Cards.flash(decodeURIComponent(b || ''));
+    if (a === 'match') return Cards.match(decodeURIComponent(b || ''));
     if (a === 'about') return Extra.about();
     if (a === 'privacy') return Extra.privacy();
     if (a === 'account') return Extra.account();

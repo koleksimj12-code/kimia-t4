@@ -218,3 +218,20 @@ ol.wsteps{margin:0;padding-left:20px}ol.wsteps li{margin:8px 0;line-height:1.5}
 .xsvg .mmc{fill:var(--pri)}.xsvg .mmct{fill:#fff}.xsvg .mmn{fill:var(--card);stroke:var(--muted);stroke-width:1.5}.xsvg .mmn.src{stroke:#a85a0b;stroke-width:3}
 .xsvg .mme{stroke:var(--muted);stroke-width:2;fill:none}.xsvg .mme.on1{stroke:#a85a0b;stroke-width:3}.xsvg .mme.on2{stroke:#237a45;stroke-width:3}.xsvg .mmk{fill:var(--muted)}.xsvg .mma{fill:#a85a0b}.xsvg .mmb{fill:#237a45}
 .xsvg .mml{font-size:10px;fill:var(--muted)}.xsvg .mml.on1{fill:#a85a0b;font-weight:700}.xsvg .mml.on2{fill:#237a45;font-weight:700}
+/* v10 flashcards & matching */
+.fdir{padding:8px 0;gap:10px;flex-wrap:nowrap}.fdir .seg button{padding:7px 9px;font-size:.8rem;white-space:nowrap}
+.fcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;min-height:230px;margin:14px 0 6px;padding:22px 18px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:inherit;text-align:center;cursor:pointer;box-shadow:var(--shadow)}
+.fcard .fq{font-size:1.15rem;font-weight:700;line-height:1.45;overflow-wrap:anywhere}.fcard.sym .fq{font-size:2.2rem}
+.fcard .fa{font-size:1.02rem;line-height:1.5;overflow-wrap:anywhere}.fcard.sym .fa{font-size:1.5rem;font-weight:700}
+.fcard.flip{border-color:var(--ac,var(--pri));background:var(--keybg)}.fcard .fdiv{width:60%;height:2px;background:var(--line);border-radius:2px}
+.fcard .ftap,.fcard .fh{display:block;font-size:.78rem;color:var(--muted);font-weight:400;margin-top:6px}
+.fbtns{margin-top:6px}.fbtns .btn{flex:1}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mt{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:8px 8px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:.82rem;line-height:1.35;cursor:pointer;overflow-wrap:anywhere;min-width:0}
+.mt.sym{font-size:1.15rem;font-weight:700}
+.mt.sel{border-color:var(--ac,var(--pri));background:var(--keybg);box-shadow:0 0 0 2px var(--ac,var(--pri)) inset}
+.mt.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);opacity:.75}
+.mt.bad{border-color:var(--no);background:var(--nobg);animation:mshake .35s}
+@keyframes mshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (min-width:600px){.fcard{min-height:280px}.mt{font-size:.92rem;min-height:60px}}
+.fdir{display:block}.fdir>b{display:block;margin-bottom:6px}.fdir .seg{display:flex;width:100%}.fdir .seg button{flex:1;min-width:0;padding:8px 4px;font-size:.78rem}

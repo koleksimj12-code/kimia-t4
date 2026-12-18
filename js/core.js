@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const KEY = 'kimiaT4:v1';
-  const DEF = () => ({ v: 1, lang: 'en', theme: 'auto', openAll: false, xp: 0, streak: { last: null, count: 0, best: 0 }, nodes: {}, cards: {}, ach: {}, exams: {}, days: {}, stats: { answered: 0, correct: 0, sessions: 0, reviews: 0, lab: 0 }, last: null, name: '', wg: 0, chal: { best: 0, plays: 0 }, cb: {} });
+  const DEF = () => ({ v: 1, lang: 'en', theme: 'auto', openAll: false, xp: 0, streak: { last: null, count: 0, best: 0 }, nodes: {}, cards: {}, ach: {}, exams: {}, days: {}, stats: { answered: 0, correct: 0, sessions: 0, reviews: 0, lab: 0 }, last: null, name: '', wg: 0, chal: { best: 0, plays: 0 }, cb: {}, fc: { plays: 0, best: {}, xd: { d: '', n: 0 }, dir: 'fwd', deck: 'terms' } });
   let S;
   try { const raw = localStorage.getItem(KEY); S = raw ? Object.assign(DEF(), JSON.parse(raw)) : DEF(); } catch (e) { S = DEF(); }
   const hooks = [];
@@ -176,6 +176,7 @@
     if (!S.last && r.last) S.last = r.last;
     if (!S.name && r.name) S.name = r.name; if (!S.wg && r.wg) S.wg = r.wg; if (r.wgHit) S.wgHit = true;
     if (r.chal) { S.chal = S.chal || { best: 0, plays: 0 }; S.chal.best = Math.max(S.chal.best || 0, n0(r.chal.best)); S.chal.plays = Math.max(S.chal.plays || 0, n0(r.chal.plays)); }
+    if (r.fc && typeof r.fc === 'object') { const a = (S.fc = S.fc || {}); a.plays = Math.max(a.plays || 0, n0(r.fc.plays)); a.best = a.best || {}; Object.keys(r.fc.best || {}).forEach((k) => { const v = n0(r.fc.best[k]); if (v > 0 && (!a.best[k] || v < a.best[k])) a.best[k] = v; }); }
     Object.keys(r.cb || {}).forEach((id) => { S.cb = S.cb || {}; S.cb[id] = Object.assign({}, r.cb[id], S.cb[id] || {}); });
     save(); return true;
   }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 – 2026-12-17
+- New: Flashcards (flip, got it / again) and Matching game (timed pairs, stars, best time) for revision.
+- Decks: key terms for each chapter or all chapters, element symbols and names, ions and formulae, compounds and formulae; either direction.
+- Small daily XP cap so games cannot be farmed; progress syncs with the optional login.
+
 ## 1.5.0 – 2026-12-17
 - New Lab: Mole calculator & converter (mass ↔ moles ↔ particles ↔ gas volume) with formula parsing, step-by-step working, mole-map figure, atoms-per-element, room/STP molar volume, and a practice mode.
 
