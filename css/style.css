@@ -235,3 +235,15 @@ ol.wsteps{margin:0;padding-left:20px}ol.wsteps li{margin:8px 0;line-height:1.5}
 @keyframes mshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media (min-width:600px){.fcard{min-height:280px}.mt{font-size:.92rem;min-height:60px}}
 .fdir{display:block}.fdir>b{display:block;margin-bottom:6px}.fdir .seg{display:flex;width:100%}.fdir .seg button{flex:1;min-width:0;padding:8px 4px;font-size:.78rem}
+/* v11 animated explainers */
+#xsvg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+#xsvg .xt{fill:var(--ink);font:600 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}#xsvg .xm{fill:var(--muted);font:500 16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#xsvg .xs{font-size:14px}#xsvg .xb{font-weight:800}#xsvg .xnuc{fill:#fff;font:800 14px system-ui,sans-serif;text-anchor:middle}#xsvg .xbadge{fill:#fff;font:800 20px system-ui,sans-serif;text-anchor:middle}
+#xsvg .xring{fill:none;stroke:var(--muted);stroke-width:1.3;opacity:.55}#xsvg .xe{fill:#f0b429;stroke:#8a6100;stroke-width:1}#xsvg .xbox{fill:none;stroke:var(--line);stroke-width:2}#xsvg .xaxis{stroke:var(--muted);stroke-width:2}
+#xsvg .xpart{stroke:#fff;stroke-width:1.5}
+.xctl{display:flex;align-items:center;gap:8px;margin:10px 0 4px;flex-wrap:nowrap}.xctl input[type=range]{flex:1;min-width:0}.xtime{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.xbtn{flex:none;width:46px;height:46px;min-height:44px;border-radius:12px;border:1.5px solid var(--ac,var(--pri));background:var(--ac,var(--pri));color:#fff;font:inherit;font-size:1.15rem;cursor:pointer;margin:0;padding:0}.xbtn.ghost{background:transparent;color:var(--ac,var(--pri))}
+.xspd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-size:.85rem;color:var(--muted)}
+.xcap{min-height:5.2em;font-size:1.02rem;line-height:1.55;margin:10px 0}.xcap .xn{display:inline-block;background:var(--ac,var(--pri));color:#fff;border-radius:8px;padding:1px 8px;font-size:.78rem;font-weight:700;margin-right:6px}
+.xsteps{list-style:none;padding:0;margin:0}.xsteps li{margin:6px 0}.xsteps button{display:block;width:100%;text-align:left;font:inherit;font-size:.9rem;line-height:1.45;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}.xsteps button.on{border-color:var(--ac,var(--pri));background:var(--keybg)}.xsteps b{color:var(--ac,var(--pri));margin-right:4px}
+.xq .opt.ok{border-color:var(--ok);background:var(--okbg)}.xq .opt.bad{border-color:var(--no);background:var(--nobg)}
