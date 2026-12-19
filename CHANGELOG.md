@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0 – 2026-12-19
+- New: six animated explainers (24–40 s) with play/pause, replay, speed, scrub bar and tap-to-jump steps: states of matter and heating curve, ionic bond (electron transfer), covalent bond (sharing), titration with live pH curve, collision theory, catalysts and activation energy.
+- Each explainer has Malay captions and a one-question check; small XP for finishing and answering correctly (once each). Respects reduced-motion settings.
+
 ## 1.6.0 – 2026-12-17
 - New: Flashcards (flip, got it / again) and Matching game (timed pairs, stars, best time) for revision.
 - Decks: key terms for each chapter or all chapters, element symbols and names, ions and formulae, compounds and formulae; either direction.
