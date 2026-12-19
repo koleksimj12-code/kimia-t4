@@ -1,0 +1,11 @@
+{
+ "voice": "ms-MY-YasminNeural",
+ "items": {
+  "states": 6,
+  "ionic": 7,
+  "covalent": 6,
+  "titration": 6,
+  "collision": 6,
+  "catalyst": 7
+ }
+}

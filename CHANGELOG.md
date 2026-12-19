@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0 – 2026-12-19
+- Optional natural Malay narration for the animated explainers: plays recorded neural-voice clips from audio/ when present (speaker button to mute, remembers the choice, animation waits for each spoken line, speed control applies). Without audio/ the app is unchanged.
+- tools/export-captions.js + tools/make-voice.py generate the 38 clips (free, one command); docs/VOICE-SETUP.md has the steps.
+- Service worker now answers audio range requests from the cache (needed by Safari/iOS).
+
 ## 1.7.0 – 2026-12-19
 - New: six animated explainers (24–40 s) with play/pause, replay, speed, scrub bar and tap-to-jump steps: states of matter and heating curve, ionic bond (electron transfer), covalent bond (sharing), titration with live pH curve, collision theory, catalysts and activation energy.
 - Each explainer has Malay captions and a one-question check; small XP for finishing and answering correctly (once each). Respects reduced-motion settings.

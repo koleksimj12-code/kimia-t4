@@ -5,5 +5,7 @@ self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then(
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; // never touch Firebase / analytics requests
+  const rg = e.request.headers.get('range'); // audio/video: Safari needs real 206 answers when served from the cache
+  if (rg) { e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => { if (!hit) return fetch(e.request); return hit.arrayBuffer().then((buf) => { const m = /bytes=(\d+)-(\d*)/.exec(rg) || [0, 0, '']; const st = +m[1], en = m[2] ? Math.min(+m[2], buf.byteLength - 1) : buf.byteLength - 1, part = buf.slice(st, en + 1); return new Response(part, { status: 206, statusText: 'Partial Content', headers: { 'Content-Type': hit.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': 'bytes ' + st + '-' + en + '/' + buf.byteLength, 'Content-Length': String(part.byteLength) } }); }); })); return; }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((r) => { if (r.ok && new URL(e.request.url).origin === location.origin) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); } return r; }).catch(() => caches.match('./index.html'))));
 });

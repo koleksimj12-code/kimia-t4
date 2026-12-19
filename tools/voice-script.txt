@@ -1,0 +1,38 @@
+states/0: Pepejal, zarah tersusun rapat dan teratur, hanya bergetar pada kedudukan tetap.
+states/1: Takat lebur, haba digunakan untuk mengatasi daya tarikan antara zarah, maka suhu tidak berubah.
+states/2: Cecair, zarah masih rapat tetapi tersusun tidak teratur dan boleh bergerak antara satu sama lain.
+states/3: Takat didih, haba mengatasi daya tarikan antara zarah sepenuhnya, suhu kekal malar.
+states/4: Gas, zarah sangat berjauhan, bergerak bebas dan laju ke semua arah.
+states/5: Tenaga kinetik zarah bertambah apabila suhu naik. Semasa perubahan keadaan, tenaga haba menukar susunan zarah, bukan suhu.
+ionic/0: Atom natrium, dua lapan satu, mempunyai 1 elektron valens. Atom klorin, dua lapan tujuh, mempunyai 7 elektron valens.
+ionic/1: Kedua-dua atom saling mendekati.
+ionic/2: Natrium mahu melepaskan 1 elektron untuk mencapai susunan oktet. Klorin memerlukan 1 elektron untuk melengkapkan oktet.
+ionic/3: Satu elektron dipindahkan daripada atom natrium kepada atom klorin.
+ionic/4: Natrium menjadi ion natrium, dua lapan yang bercas positif. Klorin menjadi ion klorida, dua lapan lapan yang bercas negatif.
+ionic/5: Ion positif dan ion negatif saling menarik melalui daya tarikan elektrostatik yang kuat.
+ionic/6: Daya tarikan ini ialah ikatan ion. Sebatian yang terbentuk ialah natrium klorida.
+covalent/0: Atom oksigen mempunyai 6 elektron valens dan memerlukan 2 lagi untuk mencapai oktet. Setiap atom hidrogen mempunyai 1 elektron dan memerlukan 1 lagi untuk duplet.
+covalent/1: Dua atom hidrogen mendekati atom oksigen.
+covalent/2: Setiap atom hidrogen berkongsi 1 elektronnya dengan oksigen. Terbentuk pasangan elektron yang dikongsi.
+covalent/3: Setiap pasangan dikongsi ialah satu ikatan kovalen tunggal, ditunjukkan sebagai satu garis.
+covalent/4: Oksigen masih mempunyai 2 pasangan elektron bebas yang tidak terlibat dalam ikatan.
+covalent/5: Oksigen mencapai susunan oktet, 8 elektron, dan setiap hidrogen mencapai duplet, 2 elektron.
+titration/0: Pipetkan dua puluh lima mililiter asid hidroklorik ke dalam kelalang kon dan tambah beberapa titis fenolftalein. Larutan tidak berwarna.
+titration/1: Tambahkan natrium hidroksida daripada buret. pH meningkat perlahan-lahan kerana asid dineutralkan.
+titration/2: Menghampiri takat akhir, tambah alkali setitik demi setitik sambil menggoyang kelalang.
+titration/3: pH meningkat dengan sangat cepat di sekitar takat kesetaraan.
+titration/4: Takat akhir, satu titisan lebihan alkali menukar warna kepada merah jambu yang kekal. Hentikan pentitratan dan catat bacaan buret.
+titration/5: Gunakan isi padu pada takat akhir untuk mengira kepekatan, M satu V satu, per M dua V dua, sama dengan a per b. Untuk asid hidroklorik dan natrium hidroksida, a berbanding b ialah satu berbanding satu.
+collision/0: Zarah bergerak sentiasa dan berlanggar. Hanya perlanggaran dengan tenaga sama dengan atau lebih besar daripada tenaga pengaktifan menghasilkan tindak balas. Ini ialah perlanggaran berkesan.
+collision/1: Pada suhu rendah, kebanyakan perlanggaran tidak berkesan, lingkaran kelabu. Sedikit yang berkesan, lingkaran hijau.
+collision/2: Suhu dinaikkan, zarah bergerak lebih laju dan lebih banyak zarah mempunyai tenaga sama dengan atau lebih besar daripada tenaga pengaktifan.
+collision/3: Frekuensi perlanggaran dan peratusan perlanggaran berkesan bertambah, maka kadar tindak balas meningkat.
+collision/4: Suhu kembali rendah tetapi kepekatan ditingkatkan, lebih banyak zarah dalam isi padu yang sama.
+collision/5: Frekuensi perlanggaran bertambah, maka frekuensi perlanggaran berkesan juga bertambah dan kadar tindak balas meningkat.
+catalyst/0: Lengkung profil tenaga, bahan tindak balas mesti melepasi puncak tenaga sebelum membentuk hasil.
+catalyst/1: Zarah yang tenaganya kurang daripada tenaga pengaktifan tidak dapat melepasi puncak dan berpatah balik.
+catalyst/2: Zarah yang tenaganya sama dengan atau lebih besar daripada tenaga pengaktifan melepasi puncak dan menghasilkan hasil tindak balas.
+catalyst/3: Tinggi puncak daripada aras bahan tindak balas ialah tenaga pengaktifan.
+catalyst/4: Mangkin menyediakan laluan alternatif dengan tenaga pengaktifan yang lebih rendah.
+catalyst/5: Lebih banyak zarah mempunyai tenaga sama dengan atau lebih besar daripada tenaga pengaktifan baharu, maka lebih banyak perlanggaran berkesan dan kadar tindak balas meningkat.
+catalyst/6: Mangkin tidak mengubah delta H dan tidak mengubah kuantiti hasil, hanya kadar tindak balas.

@@ -1,0 +1,52 @@
+{
+ "states": [
+  "Pepejal, zarah tersusun rapat dan teratur, hanya bergetar pada kedudukan tetap.",
+  "Takat lebur, haba digunakan untuk mengatasi daya tarikan antara zarah, maka suhu tidak berubah.",
+  "Cecair, zarah masih rapat tetapi tersusun tidak teratur dan boleh bergerak antara satu sama lain.",
+  "Takat didih, haba mengatasi daya tarikan antara zarah sepenuhnya, suhu kekal malar.",
+  "Gas, zarah sangat berjauhan, bergerak bebas dan laju ke semua arah.",
+  "Tenaga kinetik zarah bertambah apabila suhu naik. Semasa perubahan keadaan, tenaga haba menukar susunan zarah, bukan suhu."
+ ],
+ "ionic": [
+  "Atom natrium, dua lapan satu, mempunyai 1 elektron valens. Atom klorin, dua lapan tujuh, mempunyai 7 elektron valens.",
+  "Kedua-dua atom saling mendekati.",
+  "Natrium mahu melepaskan 1 elektron untuk mencapai susunan oktet. Klorin memerlukan 1 elektron untuk melengkapkan oktet.",
+  "Satu elektron dipindahkan daripada atom natrium kepada atom klorin.",
+  "Natrium menjadi ion natrium, dua lapan yang bercas positif. Klorin menjadi ion klorida, dua lapan lapan yang bercas negatif.",
+  "Ion positif dan ion negatif saling menarik melalui daya tarikan elektrostatik yang kuat.",
+  "Daya tarikan ini ialah ikatan ion. Sebatian yang terbentuk ialah natrium klorida."
+ ],
+ "covalent": [
+  "Atom oksigen mempunyai 6 elektron valens dan memerlukan 2 lagi untuk mencapai oktet. Setiap atom hidrogen mempunyai 1 elektron dan memerlukan 1 lagi untuk duplet.",
+  "Dua atom hidrogen mendekati atom oksigen.",
+  "Setiap atom hidrogen berkongsi 1 elektronnya dengan oksigen. Terbentuk pasangan elektron yang dikongsi.",
+  "Setiap pasangan dikongsi ialah satu ikatan kovalen tunggal, ditunjukkan sebagai satu garis.",
+  "Oksigen masih mempunyai 2 pasangan elektron bebas yang tidak terlibat dalam ikatan.",
+  "Oksigen mencapai susunan oktet, 8 elektron, dan setiap hidrogen mencapai duplet, 2 elektron."
+ ],
+ "titration": [
+  "Pipetkan dua puluh lima mililiter asid hidroklorik ke dalam kelalang kon dan tambah beberapa titis fenolftalein. Larutan tidak berwarna.",
+  "Tambahkan natrium hidroksida daripada buret. pH meningkat perlahan-lahan kerana asid dineutralkan.",
+  "Menghampiri takat akhir, tambah alkali setitik demi setitik sambil menggoyang kelalang.",
+  "pH meningkat dengan sangat cepat di sekitar takat kesetaraan.",
+  "Takat akhir, satu titisan lebihan alkali menukar warna kepada merah jambu yang kekal. Hentikan pentitratan dan catat bacaan buret.",
+  "Gunakan isi padu pada takat akhir untuk mengira kepekatan, M satu V satu, per M dua V dua, sama dengan a per b. Untuk asid hidroklorik dan natrium hidroksida, a berbanding b ialah satu berbanding satu."
+ ],
+ "collision": [
+  "Zarah bergerak sentiasa dan berlanggar. Hanya perlanggaran dengan tenaga sama dengan atau lebih besar daripada tenaga pengaktifan menghasilkan tindak balas. Ini ialah perlanggaran berkesan.",
+  "Pada suhu rendah, kebanyakan perlanggaran tidak berkesan, lingkaran kelabu. Sedikit yang berkesan, lingkaran hijau.",
+  "Suhu dinaikkan, zarah bergerak lebih laju dan lebih banyak zarah mempunyai tenaga sama dengan atau lebih besar daripada tenaga pengaktifan.",
+  "Frekuensi perlanggaran dan peratusan perlanggaran berkesan bertambah, maka kadar tindak balas meningkat.",
+  "Suhu kembali rendah tetapi kepekatan ditingkatkan, lebih banyak zarah dalam isi padu yang sama.",
+  "Frekuensi perlanggaran bertambah, maka frekuensi perlanggaran berkesan juga bertambah dan kadar tindak balas meningkat."
+ ],
+ "catalyst": [
+  "Lengkung profil tenaga, bahan tindak balas mesti melepasi puncak tenaga sebelum membentuk hasil.",
+  "Zarah yang tenaganya kurang daripada tenaga pengaktifan tidak dapat melepasi puncak dan berpatah balik.",
+  "Zarah yang tenaganya sama dengan atau lebih besar daripada tenaga pengaktifan melepasi puncak dan menghasilkan hasil tindak balas.",
+  "Tinggi puncak daripada aras bahan tindak balas ialah tenaga pengaktifan.",
+  "Mangkin menyediakan laluan alternatif dengan tenaga pengaktifan yang lebih rendah.",
+  "Lebih banyak zarah mempunyai tenaga sama dengan atau lebih besar daripada tenaga pengaktifan baharu, maka lebih banyak perlanggaran berkesan dan kadar tindak balas meningkat.",
+  "Mangkin tidak mengubah delta H dan tidak mengubah kuantiti hasil, hanya kadar tindak balas."
+ ]
+}

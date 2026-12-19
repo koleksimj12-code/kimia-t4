@@ -6,12 +6,12 @@
     en: {
       title: 'Animated explainers', desc: 'Short animations for tough ideas: electron transfer, collision theory, titration and more.', play: 'Play', pause: 'Pause', replay: 'Replay', speed: 'Speed', steps: 'Steps (tap to jump)',
       check: 'Check your understanding', right: 'Correct!', wrong: 'Not quite.', finished: 'Animation finished', xp: 'XP', min: 'Seek', seconds: 'seconds', chapter: 'Chapter', watched: 'Watched', noMotion: 'Animations are paused because your device asks for reduced motion. Press Play or drag the slider.', back: 'Back',
-      note: 'Simplified model for learning. Particle sizes and speeds are not to scale.'
+      note: 'Simplified model for learning. Particle sizes and speeds are not to scale.', voiceOn: 'Narration on', voiceOff: 'Narration off'
     },
     ms: {
       title: 'Animasi penerang', desc: 'Animasi ringkas untuk konsep sukar: pemindahan elektron, teori perlanggaran, pentitratan dan lain-lain.', play: 'Main', pause: 'Jeda', replay: 'Main semula', speed: 'Kelajuan', steps: 'Langkah (ketik untuk lompat)',
       check: 'Semak kefahaman anda', right: 'Betul!', wrong: 'Kurang tepat.', finished: 'Animasi tamat', xp: 'XP', min: 'Cari', seconds: 'saat', chapter: 'Bab', watched: 'Telah ditonton', noMotion: 'Animasi dijeda kerana peranti anda meminta gerakan dikurangkan. Tekan Main atau seret peluncur.', back: 'Kembali',
-      note: 'Model dipermudahkan untuk pembelajaran. Saiz dan kelajuan zarah tidak mengikut skala.'
+      note: 'Model dipermudahkan untuk pembelajaran. Saiz dan kelajuan zarah tidak mengikut skala.', voiceOn: 'Naratif dihidupkan', voiceOff: 'Naratif dimatikan'
     }
   };
   const K = () => window.UIKit, C = () => window.Core, S = () => K().S();
@@ -237,7 +237,30 @@
 
   // ---------- player ----------
   let raf = 0, pl = null;
-  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; pl = null; }
+  // Recorded narration (optional): audio/manifest.json + audio/<id>/<n>.mp3, made by tools/make-voice.py.
+  let manifest;
+  function loadManifest(cb) {
+    if (manifest !== undefined) return cb(manifest);
+    manifest = null;
+    try { fetch('audio/manifest.json', { cache: 'no-cache' }).then((x) => (x.ok ? x.json() : null)).then((j) => { manifest = j && j.items ? j : null; cb(manifest); }).catch(() => cb(null)); } catch (e) { cb(null); }
+  }
+  const voiceOn = () => { try { return localStorage.getItem('kimiaT4:voice') !== 'off'; } catch (e) { return true; } };
+  const capIdx = (x, t) => { let ci = 0; x.caps.forEach((c, i) => { if (c[0] <= t + 0.001) ci = i; }); return ci; };
+  function hasVoice() { return !!(pl && pl.voice && manifest && manifest.items && manifest.items[pl.x.id]); }
+  function killAudio() { if (pl && pl.aud) { try { pl.aud.pause(); } catch (e) { /* ignore */ } pl.aud = null; } }
+  function voiceReset() { killAudio(); if (pl) pl.vi = -1; }
+  function voiceStep() {
+    if (!hasVoice()) return; const x = pl.x, cur = pl.aud;
+    if (cur && !cur.ended && !cur.error && pl.vi >= 0) { const nt = pl.vi + 1 < x.caps.length ? x.caps[pl.vi + 1][0] : x.dur; if (pl.t >= nt - 0.001) pl.t = nt - 0.002; }
+    const ci = capIdx(x, pl.t);
+    if (pl.vi !== ci && voiceOn()) {
+      pl.vi = ci; killAudio();
+      const a = new Audio('audio/' + x.id + '/' + ci + '.mp3'); a.playbackRate = pl.speed; pl.aud = a;
+      a.addEventListener('error', () => { if (pl && pl.aud === a) pl.aud = null; });
+      try { const pr = a.play(); if (pr && pr.catch) pr.catch(() => { if (pl && pl.aud === a) pl.aud = null; }); } catch (e) { pl.aud = null; }
+    }
+  }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; killAudio(); pl = null; }
   window.addEventListener('hashchange', stop);
   document.addEventListener('visibilitychange', () => { if (document.hidden && pl && pl.playing) setPlay(false); });
   const fmt = (n) => Math.floor(n / 60) + ':' + ('0' + Math.floor(n % 60)).slice(-2);
@@ -261,7 +284,8 @@
       '<div class="card xq" lang="ms"><b>' + r('check') + '</b><p>' + esc(x.q.q) + '</p>' + x.q.o.map((o, i) => '<button class="opt" data-x="ans" data-i="' + i + '">' + esc(o) + '</button>').join('') + '<div id="xres"></div></div><p class="muted"><small>' + r('note') + '</small></p></div>';
     const svg = document.getElementById('xsvg'), upd = x.build(svg);
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    pl = { x: x, upd: upd, t: 0, playing: false, last: 0, speed: 1, fin: !!e.done[x.id] };
+    pl = { x: x, upd: upd, t: 0, playing: false, last: 0, speed: 1, fin: !!e.done[x.id], voice: false, aud: null, vi: -1 };
+    const mine = pl; loadManifest((m) => { if (pl !== mine || !m || !m.items[x.id]) return; pl.voice = true; const ctl = document.querySelector('.xctl'); if (ctl && !document.getElementById('xvoice')) { const v = document.createElement('button'); v.id = 'xvoice'; v.className = 'xbtn ghost'; v.setAttribute('data-x', 'voice'); ctl.insertBefore(v, document.getElementById('xseek')); voiceBtn(); } });
     render(); if (!reduce) setPlay(true); else { const c = document.getElementById('xcap'); if (c) c.insertAdjacentHTML('beforeend', '<p class="muted"><small>' + r('noMotion') + '</small></p>'); }
   }
   function render() {
@@ -272,12 +296,14 @@
     const sk = document.getElementById('xseek'); if (sk && document.activeElement !== sk) sk.value = Math.round(t * 20); if (sk) sk.setAttribute('aria-valuetext', fmt(t) + ' / ' + fmt(x.dur));
     const tm = document.getElementById('xtime'); if (tm) tm.textContent = fmt(t) + ' / ' + fmt(x.dur);
   }
+  function voiceBtn() { const b = document.getElementById('xvoice'); if (!b) return; const on = voiceOn(); b.textContent = on ? '🔊' : '🔇'; b.setAttribute('aria-label', r(on ? 'voiceOn' : 'voiceOff')); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   function setPlay(on) {
     if (!pl) return; if (on && pl.t >= pl.x.dur - 0.01) pl.t = 0; pl.playing = on; const b = document.getElementById('xplay'); if (b) { b.textContent = on ? '⏸' : '▶'; b.setAttribute('aria-label', r(on ? 'pause' : 'play')); }
-    if (on) { pl.last = performance.now(); if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+    if (on) { pl.last = performance.now(); if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); if (pl.aud && pl.aud.paused && !pl.aud.ended && voiceOn()) { try { pl.aud.play().catch(() => {}); } catch (e) { /* ignore */ } } }
+    else if (pl.aud) { try { pl.aud.pause(); } catch (e) { /* ignore */ } }
   }
   function loop(ts) {
-    if (!pl || !pl.playing) return; const dt = Math.min(0.1, (ts - pl.last) / 1000) * pl.speed; pl.last = ts; pl.t += dt;
+    if (!pl || !pl.playing) return; const dt = Math.min(0.1, (ts - pl.last) / 1000) * pl.speed; pl.last = ts; pl.t += dt; voiceStep();
     if (pl.t >= pl.x.dur) { pl.t = pl.x.dur; render(); setPlay(false); finish(); return; }
     render(); raf = requestAnimationFrame(loop);
   }
@@ -287,9 +313,10 @@
   document.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-x]'); if (!b || !pl) return; const a = b.dataset.x;
     if (a === 'play') setPlay(!pl.playing);
-    else if (a === 'replay') { pl.t = 0; render(); setPlay(true); }
-    else if (a === 'seek') { pl.t = +b.dataset.t; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); setPlay(true); }
-    else if (a === 'spd') { pl.speed = +b.dataset.v; document.querySelectorAll('[data-x="spd"]').forEach((e2) => e2.classList.toggle('on', e2 === b)); }
+    else if (a === 'replay') { pl.t = 0; voiceReset(); render(); setPlay(true); }
+    else if (a === 'seek') { pl.t = +b.dataset.t; voiceReset(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); setPlay(true); }
+    else if (a === 'voice') { try { localStorage.setItem('kimiaT4:voice', voiceOn() ? 'off' : 'on'); } catch (e2) { /* ignore */ } if (!voiceOn()) killAudio(); else pl.vi = -1; voiceBtn(); }
+    else if (a === 'spd') { pl.speed = +b.dataset.v; if (pl.aud) pl.aud.playbackRate = pl.speed; document.querySelectorAll('[data-x="spd"]').forEach((e2) => e2.classList.toggle('on', e2 === b)); }
     else if (a === 'ans') {
       const q = pl.x.q, i = +b.dataset.i, ok = i === q.a, res = document.getElementById('xres'); if (res.dataset.done) return; res.dataset.done = '1';
       document.querySelectorAll('.xq .opt').forEach((o, k) => { o.disabled = true; if (k === q.a) o.classList.add('ok'); else if (k === i) o.classList.add('bad'); });
@@ -297,7 +324,7 @@
       res.innerHTML = '<div class="fb ' + (ok ? 'good' : 'bad') + '"><b>' + (ok ? '✅ ' + r('right') + (xp ? ' +' + xp + ' ' + r('xp') : '') : '❌ ' + r('wrong')) + '</b><p>' + esc(q.e) + '</p></div>';
     }
   });
-  document.addEventListener('input', (ev) => { if (ev.target && ev.target.id === 'xseek' && pl) { pl.t = ev.target.value / 20; setPlay(false); render(); } });
+  document.addEventListener('input', (ev) => { if (ev.target && ev.target.id === 'xseek' && pl) { pl.t = ev.target.value / 20; setPlay(false); voiceReset(); render(); } });
 
   window.Explain = { hub, play, homeCard, stop, list: EXP, strings: R };
 })();
