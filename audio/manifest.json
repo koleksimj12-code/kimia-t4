@@ -1,11 +1,35 @@
 {
- "voice": "ms-MY-YasminNeural",
+ "voice": "ms-MY-OsmanNeural",
  "items": {
   "states": 6,
   "ionic": 7,
   "covalent": 6,
   "titration": 6,
   "collision": 6,
-  "catalyst": 7
+  "catalyst": 7,
+  "atommodels": 5,
+  "isotopes": 6,
+  "diffusion": 4,
+  "cooling": 4,
+  "molecon": 5,
+  "empirical": 6,
+  "noblegas": 5,
+  "group1": 6,
+  "group17": 6,
+  "period3": 6,
+  "mgcl2": 7,
+  "multibond": 6,
+  "conduct": 4,
+  "simplegiant": 5,
+  "metallic": 5,
+  "strongweak": 5,
+  "phscale": 6,
+  "neutral": 5,
+  "standard": 6,
+  "acidreact": 6,
+  "salts": 6,
+  "rategraph": 4,
+  "factors": 3,
+  "alloys": 4
  }
 }
