@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.0 – 2026-12-20
+- Periodic table explorer in the Lab: tap any of 118 elements (default view: elements 1–36) for electron arrangement with an animated shell diagram, group, period, protons/neutrons/electrons, state, common ion and facts. Colour by category, physical state, valence electrons or atom size; search by name, symbol or number; trend explorer (Group 1, 17, 18, Period 3, transition elements) with bar charts and explanations; 5-question table challenge (+5 XP daily).
+
+## 1.10.0 – 2026-12-20
+- Three interactive virtual labs in the Lab tab: pH and indicators (five indicators, ion view, mystery-solution mission), virtual titration (burette, drop-by-drop, end-point recording, live pH curve, concentration calculation with working), and rate of reaction (concentration, temperature, size, catalyst; gas-volume graphs, rate-at-a-time tangent, fair-test detection, XP for exploring each factor).
+
 ## 1.9.0 – 2026-12-20
 - 24 new animated explainers (30 in total), covering atom models, isotopes, diffusion, cooling curve, mole/Avogadro, empirical formula, Group 18/1/17, Period 3, MgCl₂, double/triple bonds, conductivity, melting points, metallic bonding, strong/weak acids, pH scale, neutralisation, standard solution, acid reactions, salt preparation, rate graphs, factors and alloys.
 - Explainers now appear inside the chapters: a card on each related topic page, a collapsible list on each chapter page, and a link under a wrong answer when a matching animation exists. The hub groups animations by chapter.
