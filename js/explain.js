@@ -6,12 +6,12 @@
     en: {
       title: 'Animated explainers', desc: 'Short animations for tough ideas: electron transfer, collision theory, titration and more.', play: 'Play', pause: 'Pause', replay: 'Replay', speed: 'Speed', steps: 'Steps (tap to jump)',
       check: 'Check your understanding', right: 'Correct!', wrong: 'Not quite.', finished: 'Animation finished', xp: 'XP', min: 'Seek', seconds: 'seconds', chapter: 'Chapter', watched: 'Watched', noMotion: 'Animations are paused because your device asks for reduced motion. Press Play or drag the slider.', back: 'Back',
-      note: 'Simplified model for learning. Particle sizes and speeds are not to scale.', voiceOn: 'Narration on', voiceOff: 'Narration off'
+      note: 'Simplified model for learning. Particle sizes and speeds are not to scale.', watchAnim: 'Watch the animation', relatedAnim: 'Related animation', animTitle: 'Animations for this topic', voiceOn: 'Narration on', voiceOff: 'Narration off'
     },
     ms: {
       title: 'Animasi penerang', desc: 'Animasi ringkas untuk konsep sukar: pemindahan elektron, teori perlanggaran, pentitratan dan lain-lain.', play: 'Main', pause: 'Jeda', replay: 'Main semula', speed: 'Kelajuan', steps: 'Langkah (ketik untuk lompat)',
       check: 'Semak kefahaman anda', right: 'Betul!', wrong: 'Kurang tepat.', finished: 'Animasi tamat', xp: 'XP', min: 'Cari', seconds: 'saat', chapter: 'Bab', watched: 'Telah ditonton', noMotion: 'Animasi dijeda kerana peranti anda meminta gerakan dikurangkan. Tekan Main atau seret peluncur.', back: 'Kembali',
-      note: 'Model dipermudahkan untuk pembelajaran. Saiz dan kelajuan zarah tidak mengikut skala.', voiceOn: 'Naratif dihidupkan', voiceOff: 'Naratif dimatikan'
+      note: 'Model dipermudahkan untuk pembelajaran. Saiz dan kelajuan zarah tidak mengikut skala.', watchAnim: 'Tonton animasi', relatedAnim: 'Animasi berkaitan', animTitle: 'Animasi untuk topik ini', voiceOn: 'Naratif dihidupkan', voiceOff: 'Naratif dimatikan'
     }
   };
   const K = () => window.UIKit, C = () => window.Core, S = () => K().S();
@@ -134,9 +134,9 @@
     txt(g, 44, 34, 'Tenaga', 'xm', 'start'); txt(g, 560, 326, 'Koordinat tindak balas →', 'xm', 'end');
     const p1 = E('path', { d: d1, fill: 'none', stroke: RED, 'stroke-width': 4, 'stroke-linecap': 'round' }, g), p2 = E('path', { d: d2, fill: 'none', stroke: '#1b8a5a', 'stroke-width': 4, 'stroke-dasharray': '9 6', 'stroke-linecap': 'round' }, g);
     let L1 = 700, L2 = 700; try { L1 = p1.getTotalLength(); L2 = p2.getTotalLength(); } catch (e) { /* old browser */ }
-    const tR = txt(g, 44, 226, 'Bahan tindak balas', 'xt', 'start'), tP = txt(g, 560, 278, 'Hasil', 'xt', 'end'), tC = txt(g, 48, 68, 'Laluan dengan mangkin', 'xt xb', 'start'); tC.setAttribute('fill', '#1b8a5a');
-    const ea = E('line', { x1: 335, y1: 200, x2: 335, y2: 62, stroke: RED, 'stroke-width': 3, 'marker-start': 'url(#xar-red)', 'marker-end': 'url(#xar-red)' }, g), eaT = txt(g, 346, 140, 'Ea', 'xt xb', 'start'); eaT.setAttribute('fill', RED);
-    const eb = E('line', { x1: 285, y1: 200, x2: 285, y2: 122, stroke: '#1b8a5a', 'stroke-width': 3, 'marker-start': 'url(#xar-grn)', 'marker-end': 'url(#xar-grn)' }, g), ebT = txt(g, 274, 170, "Ea'", 'xt xb', 'end'); ebT.setAttribute('fill', '#1b8a5a');
+    const tR = txt(g, 44, 226, 'Bahan tindak balas', 'xt', 'start'), tP = txt(g, 560, 278, 'Hasil', 'xt', 'end'), tC = txt(g, 48, 68, 'Laluan dengan mangkin', 'xt xb', 'start'); tC.style.fill = '#1b8a5a';
+    const ea = E('line', { x1: 335, y1: 200, x2: 335, y2: 62, stroke: RED, 'stroke-width': 3, 'marker-start': 'url(#xar-red)', 'marker-end': 'url(#xar-red)' }, g), eaT = txt(g, 346, 140, 'Ea', 'xt xb', 'start'); eaT.style.fill = RED;
+    const eb = E('line', { x1: 285, y1: 200, x2: 285, y2: 122, stroke: '#1b8a5a', 'stroke-width': 3, 'marker-start': 'url(#xar-grn)', 'marker-end': 'url(#xar-grn)' }, g), ebT = txt(g, 274, 170, "Ea'", 'xt xb', 'end'); ebT.style.fill = '#1b8a5a';
     const dh = E('line', { x1: 530, y1: 202, x2: 530, y2: 248, stroke: '#7a8aa0', 'stroke-width': 3, 'marker-start': 'url(#xar-ink)', 'marker-end': 'url(#xar-ink)' }, g), dhT = txt(g, 520, 232, 'ΔH', 'xt xb', 'end');
     const b1 = E('circle', { r: 10, fill: BLUE, stroke: '#fff', 'stroke-width': 2 }, g), b2 = E('circle', { r: 10, fill: '#1b8a5a', stroke: '#fff', 'stroke-width': 2 }, g), msg = txt(g, 300, 28, '', 'xt xb');
     const prog1 = (t) => (t < 6 ? 0 : t < 8.5 ? 0.38 * sm(t, 6, 8.5) : t < 10 ? 0.38 * (1 - sm(t, 8.5, 10)) : sm(t, 10, 15));
@@ -215,22 +215,22 @@
 
   // ---------- catalogue ----------
   const EXP = [
-    { id: 'states', ch: 2, icon: '🌡️', dur: 30, build: states, en: 'States of matter and the heating curve', ms: 'Keadaan jirim dan lengkung pemanasan',
+    { id: 'states', nodes: ['b2n2'], ch: 2, icon: '🌡️', dur: 30, build: states, en: 'States of matter and the heating curve', ms: 'Keadaan jirim dan lengkung pemanasan',
       caps: [[0, 'Pepejal: zarah tersusun rapat dan teratur, hanya bergetar pada kedudukan tetap.'], [6, 'Takat lebur: haba digunakan untuk mengatasi daya tarikan antara zarah, maka suhu tidak berubah.'], [10, 'Cecair: zarah masih rapat tetapi tersusun tidak teratur dan boleh bergerak antara satu sama lain.'], [15, 'Takat didih: haba mengatasi daya tarikan antara zarah sepenuhnya, suhu kekal malar.'], [19, 'Gas: zarah sangat berjauhan, bergerak bebas dan laju ke semua arah.'], [26, 'Tenaga kinetik zarah bertambah apabila suhu naik. Semasa perubahan keadaan, tenaga haba menukar susunan zarah, bukan suhu.']],
       q: { q: 'Semasa takat lebur, suhu tidak berubah walaupun pemanasan diteruskan. Mengapa?', o: ['Zarah berhenti bergerak', 'Tenaga haba digunakan untuk mengatasi daya tarikan antara zarah', 'Haba hilang ke persekitaran sepenuhnya'], a: 1, e: 'Tenaga haba diserap untuk melemahkan daya tarikan antara zarah, bukan untuk menambah tenaga kinetik purata zarah.' } },
-    { id: 'ionic', ch: 5, icon: '🧂', dur: 32, build: ionic, en: 'Electron transfer: the ionic bond (NaCl)', ms: 'Pemindahan elektron: ikatan ion (NaCl)',
+    { id: 'ionic', nodes: ['b5n2'], ch: 5, icon: '🧂', dur: 32, build: ionic, en: 'Electron transfer: the ionic bond (NaCl)', ms: 'Pemindahan elektron: ikatan ion (NaCl)',
       caps: [[0, 'Atom natrium (2.8.1) mempunyai 1 elektron valens. Atom klorin (2.8.7) mempunyai 7 elektron valens.'], [4, 'Kedua-dua atom saling mendekati.'], [8, 'Natrium mahu melepaskan 1 elektron untuk mencapai susunan oktet. Klorin memerlukan 1 elektron untuk melengkapkan oktet.'], [12, 'Satu elektron dipindahkan daripada atom natrium kepada atom klorin.'], [18, 'Natrium menjadi ion Na⁺ (2.8) yang bercas positif. Klorin menjadi ion Cl⁻ (2.8.8) yang bercas negatif.'], [22, 'Ion positif dan ion negatif saling menarik melalui daya tarikan elektrostatik yang kuat.'], [28, 'Daya tarikan ini ialah ikatan ion. Sebatian yang terbentuk ialah natrium klorida, NaCl.']],
       q: { q: 'Apakah yang berlaku kepada atom natrium apabila ia membentuk ion Na⁺?', o: ['Menerima satu elektron', 'Berkongsi satu elektron', 'Menderma satu elektron'], a: 2, e: 'Atom natrium menderma 1 elektron valens supaya mencapai susunan oktet 2.8 dan menjadi ion positif.' } },
-    { id: 'covalent', ch: 5, icon: '💧', dur: 30, build: covalent, en: 'Electron sharing: the covalent bond (H₂O)', ms: 'Perkongsian elektron: ikatan kovalen (H₂O)',
+    { id: 'covalent', nodes: ['b5n3'], ch: 5, icon: '💧', dur: 30, build: covalent, en: 'Electron sharing: the covalent bond (H₂O)', ms: 'Perkongsian elektron: ikatan kovalen (H₂O)',
       caps: [[0, 'Atom oksigen mempunyai 6 elektron valens dan memerlukan 2 lagi untuk mencapai oktet. Setiap atom hidrogen mempunyai 1 elektron dan memerlukan 1 lagi untuk duplet.'], [5, 'Dua atom hidrogen mendekati atom oksigen.'], [13, 'Setiap atom hidrogen berkongsi 1 elektronnya dengan oksigen. Terbentuk pasangan elektron yang dikongsi.'], [19, 'Setiap pasangan dikongsi ialah satu ikatan kovalen tunggal, ditunjukkan sebagai satu garis.'], [22, 'Oksigen masih mempunyai 2 pasangan elektron bebas yang tidak terlibat dalam ikatan.'], [25, 'Oksigen mencapai susunan oktet (8 elektron) dan setiap hidrogen mencapai duplet (2 elektron).']],
       q: { q: 'Bagaimanakah atom oksigen mencapai susunan oktet dalam molekul H₂O?', o: ['Berkongsi pasangan elektron dengan dua atom hidrogen', 'Menderma dua elektron kepada hidrogen', 'Menerima enam elektron daripada hidrogen'], a: 0, e: 'Atom bukan logam berikatan kovalen dengan berkongsi elektron. Dua pasangan dikongsi dengan dua atom H melengkapkan oktet oksigen.' } },
-    { id: 'titration', ch: 6, icon: '🧪', dur: 40, build: titration, en: 'Acid–alkali titration', ms: 'Pentitratan asid–alkali',
+    { id: 'titration', nodes: ['b6n4'], ch: 6, icon: '🧪', dur: 40, build: titration, en: 'Acid–alkali titration', ms: 'Pentitratan asid–alkali',
       caps: [[0, 'Pipetkan 25.0 mL asid hidroklorik ke dalam kelalang kon dan tambah beberapa titis fenolftalein. Larutan tidak berwarna.'], [6, 'Tambahkan natrium hidroksida daripada buret. pH meningkat perlahan-lahan kerana asid dineutralkan.'], [20, 'Menghampiri takat akhir, tambah alkali setitik demi setitik sambil menggoyang kelalang.'], [28, 'pH meningkat dengan sangat cepat di sekitar takat kesetaraan.'], [31, 'Takat akhir: satu titisan lebihan alkali menukar warna kepada merah jambu yang kekal. Hentikan pentitratan dan catat bacaan buret.'], [34, 'Gunakan isi padu pada takat akhir untuk mengira kepekatan: M₁V₁ / M₂V₂ = a / b. Untuk HCl dan NaOH, a : b = 1 : 1.']],
       q: { q: 'Apakah yang ditunjukkan oleh warna merah jambu yang kekal bagi fenolftalein dalam pentitratan asid dengan alkali?', o: ['Asid belum dineutralkan', 'Takat akhir telah dicapai', 'Alkali belum ditambah'], a: 1, e: 'Fenolftalein berubah kepada merah jambu dalam keadaan beralkali. Perubahan warna yang kekal menandakan neutralisasi lengkap (takat akhir).' } },
-    { id: 'collision', ch: 7, icon: '💥', dur: 36, build: collision, en: 'Collision theory', ms: 'Teori perlanggaran',
+    { id: 'collision', nodes: ['b7n5'], ch: 7, icon: '💥', dur: 36, build: collision, en: 'Collision theory', ms: 'Teori perlanggaran',
       caps: [[0, 'Zarah bergerak sentiasa dan berlanggar. Hanya perlanggaran dengan tenaga ≥ tenaga pengaktifan (Ea) menghasilkan tindak balas. Ini ialah perlanggaran berkesan.'], [6, 'Pada suhu rendah, kebanyakan perlanggaran tidak berkesan (lingkaran kelabu). Sedikit yang berkesan (lingkaran hijau).'], [12, 'Suhu dinaikkan: zarah bergerak lebih laju dan lebih banyak zarah mempunyai tenaga ≥ Ea.'], [16, 'Frekuensi perlanggaran dan peratusan perlanggaran berkesan bertambah, maka kadar tindak balas meningkat.'], [24, 'Suhu kembali rendah tetapi kepekatan ditingkatkan: lebih banyak zarah dalam isi padu yang sama.'], [28, 'Frekuensi perlanggaran bertambah, maka frekuensi perlanggaran berkesan juga bertambah dan kadar tindak balas meningkat.']],
       q: { q: 'Mengapakah kadar tindak balas meningkat apabila suhu dinaikkan?', o: ['Tenaga pengaktifan berkurang', 'Zarah menjadi lebih besar', 'Lebih banyak zarah mempunyai tenaga ≥ Ea, maka perlanggaran berkesan bertambah'], a: 2, e: 'Kenaikan suhu menambah tenaga kinetik zarah. Frekuensi perlanggaran berkesan bertambah, maka kadar tindak balas meningkat. Ea tidak berubah.' } },
-    { id: 'catalyst', ch: 7, icon: '⛰️', dur: 30, build: catalyst, en: 'Catalysts and activation energy', ms: 'Mangkin dan tenaga pengaktifan',
+    { id: 'catalyst', nodes: ['b7n4', 'b7n5'], ch: 7, icon: '⛰️', dur: 30, build: catalyst, en: 'Catalysts and activation energy', ms: 'Mangkin dan tenaga pengaktifan',
       caps: [[0, 'Lengkung profil tenaga: bahan tindak balas mesti melepasi puncak tenaga sebelum membentuk hasil.'], [6, 'Zarah yang tenaganya kurang daripada Ea tidak dapat melepasi puncak dan berpatah balik.'], [10, 'Zarah yang tenaganya ≥ Ea melepasi puncak dan menghasilkan hasil tindak balas.'], [15, 'Tinggi puncak daripada aras bahan tindak balas ialah tenaga pengaktifan, Ea.'], [18, 'Mangkin menyediakan laluan alternatif dengan tenaga pengaktifan yang lebih rendah, Ea′.'], [22, 'Lebih banyak zarah mempunyai tenaga ≥ Ea′, maka lebih banyak perlanggaran berkesan dan kadar tindak balas meningkat.'], [26, 'Mangkin tidak mengubah ΔH dan tidak mengubah kuantiti hasil, hanya kadar tindak balas.']],
       q: { q: 'Bagaimanakah mangkin meningkatkan kadar tindak balas?', o: ['Menaikkan suhu campuran', 'Mengubah nilai ΔH tindak balas', 'Menyediakan laluan dengan tenaga pengaktifan yang lebih rendah'], a: 2, e: 'Mangkin menurunkan Ea melalui laluan alternatif. Ia tidak mengubah ΔH atau jumlah hasil.' } }
   ];
@@ -267,9 +267,24 @@
   const title = (e) => e[L()] || e.en;
   const ex = () => { const s = S(); s.ex = s.ex || {}; s.ex.done = s.ex.done || {}; s.ex.q = s.ex.q || {}; return s.ex; };
 
+  function card(x, e) { return '<a class="card cta" href="#/explain/' + x.id + '"><div class="ctaic" style="--ac:#2f4a82">' + x.icon + '</div><div class="grow"><b>' + esc(title(x)) + '</b><small>' + fmt(x.dur) + ' · ' + r('chapter') + ' ' + x.ch + (e.done[x.id] ? ' · ✅ ' + r('watched') : '') + '</small></div></a>'; }
   function hub() {
     stop(); K().setNav('lab'); const e = ex();
-    K().view().innerHTML = K().topbar(r('title'), '#/') + '<div class="pad"><p class="muted">' + r('desc') + '</p>' + EXP.map((x) => '<a class="card cta" href="#/explain/' + x.id + '"><div class="ctaic" style="--ac:#2f4a82">' + x.icon + '</div><div class="grow"><b>' + esc(title(x)) + '</b><small>' + fmt(x.dur) + ' · ' + r('chapter') + ' ' + x.ch + (e.done[x.id] ? ' · ✅ ' + r('watched') : '') + '</small></div></a>').join('') + '<p class="muted"><small>' + r('note') + '</small></p></div>';
+    const body = C().chapters.map((ch) => { const l = EXP.filter((x) => x.ch === ch.no); return l.length ? '<h2>' + r('chapter') + ' ' + ch.no + ' · ' + esc(ch.title) + '</h2>' + l.map((x) => card(x, e)).join('') : ''; }).join('');
+    K().view().innerHTML = K().topbar(r('title'), '#/') + '<div class="pad"><p class="muted">' + r('desc') + '</p>' + body + '<p class="muted"><small>' + r('note') + '</small></p></div>';
+  }
+  // placement helpers used by the chapter page, topic page and wrong-answer feedback
+  function nodeCards(nodeId) {
+    const l = EXP.filter((x) => x.nodes && x.nodes.indexOf(nodeId) >= 0); if (!l.length) return ''; const e = ex();
+    return '<div class="xnode"><b>🎬 ' + r('animTitle') + '</b>' + l.map((x) => card(x, e)).join('') + '</div>';
+  }
+  function chapterCards(chId) {
+    const ch = C().chapters.find((c) => c.id === chId), l = ch ? EXP.filter((x) => x.ch === ch.no) : []; if (!l.length) return ''; const e = ex();
+    return '<details class="card xchap"><summary>🎬 ' + r('animTitle') + ' (' + l.length + ')</summary>' + l.map((x) => card(x, e)).join('') + '</details>';
+  }
+  function hint(qid) {
+    const n = /^(b\d+n\d+)/.exec(qid || ''); if (!n) return ''; const x = EXP.find((y) => y.nodes && y.nodes.indexOf(n[1]) >= 0); if (!x) return '';
+    return '<a class="xhint" href="#/explain/' + x.id + '">🎬 ' + r('relatedAnim') + ': ' + esc(title(x)) + ' ›</a>';
   }
   function homeCard() {
     return '<a class="card cta" href="#/explain"><div class="ctaic" style="--ac:#1f7a7a">🎬</div><div class="grow"><b>' + r('title') + '</b><small>' + r('desc') + '</small></div></a>';
@@ -326,5 +341,13 @@
   });
   document.addEventListener('input', (ev) => { if (ev.target && ev.target.id === 'xseek' && pl) { pl.t = ev.target.value / 20; setPlay(false); voiceReset(); render(); } });
 
-  window.Explain = { hub, play, homeCard, stop, list: EXP, strings: R };
+  const kit = { E: E, clamp: clamp, lin: lin, sm: sm, lerp: lerp, op: op, at: at, txt: txt, tri: tri, rng: rng, defs: defs, BLUE: BLUE, GREEN: GREEN, ORANGE: ORANGE, RED: RED, GOLD: GOLD, TAU: TAU,
+    ball: function (g, r2, fill, label) { const gg = E('g', {}, g), c = E('circle', { r: r2, fill: fill, 'class': 'xpart' }, gg), tt = label ? E('text', { 'class': 'xnuc', y: 5, 'text-anchor': 'middle', 'font-size': r2 < 12 ? 11 : 14 }, gg, label) : null; return { g: gg, c: c, t: tt, mv: function (x, y) { gg.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); }, op: function (v) { op(gg, v); }, set: function (lab) { if (tt) tt.textContent = lab; } }; },
+    arrow: function (g, x1, y1, x2, y2, col, w) { const m = col === GREEN ? 'xar-grn' : col === RED ? 'xar-red' : 'xar-ink'; return E('line', { x1: x1, y1: y1, x2: x2, y2: y2, stroke: col || '#7a8aa0', 'stroke-width': w || 3, 'marker-end': 'url(#' + m + ')' }, g); },
+    line: function (g, x1, y1, x2, y2, col, w, dash) { const a = { x1: x1, y1: y1, x2: x2, y2: y2, stroke: col || 'var(--ink)', 'stroke-width': w || 2, 'stroke-linecap': 'round' }; if (dash) a['stroke-dasharray'] = dash; return E('line', a, g); },
+    rect: function (g, x, y, w, h, cls, fill) { const a = { x: x, y: y, width: w, height: h, rx: 6, 'class': cls || 'xbox' }; if (fill) a.fill = fill; return E('rect', a, g); },
+    poly: function (fn, t0, t1, n) { let d = ''; for (let i = 0; i <= n; i++) { const x = lerp(t0, t1, i / n), p = fn(x); d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } return d; },
+    fmt: fmt, esc: esc };
+  const addList = (list) => { list.forEach((x) => EXP.push(x)); };
+  window.Explain = { hub, play, homeCard, nodeCards, chapterCards, hint, stop, list: EXP, kit: kit, register: addList, strings: R };
 })();

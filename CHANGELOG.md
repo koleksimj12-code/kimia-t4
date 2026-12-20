@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0 – 2026-12-20
+- 24 new animated explainers (30 in total), covering atom models, isotopes, diffusion, cooling curve, mole/Avogadro, empirical formula, Group 18/1/17, Period 3, MgCl₂, double/triple bonds, conductivity, melting points, metallic bonding, strong/weak acids, pH scale, neutralisation, standard solution, acid reactions, salt preparation, rate graphs, factors and alloys.
+- Explainers now appear inside the chapters: a card on each related topic page, a collapsible list on each chapter page, and a link under a wrong answer when a matching animation exists. The hub groups animations by chapter.
+- Voice script covers all 30 animations; re-run `python tools/make-voice.py` to generate only the 125 new clips.
+
 ## 1.8.0 – 2026-12-19
 - Optional natural Malay narration for the animated explainers: plays recorded neural-voice clips from audio/ when present (speaker button to mute, remembers the choice, animation waits for each spoken line, speed control applies). Without audio/ the app is unchanged.
 - tools/export-captions.js + tools/make-voice.py generate the 38 clips (free, one command); docs/VOICE-SETUP.md has the steps.

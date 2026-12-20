@@ -48,5 +48,178 @@
   "Mangkin menyediakan laluan alternatif dengan tenaga pengaktifan yang lebih rendah.",
   "Lebih banyak zarah mempunyai tenaga sama dengan atau lebih besar daripada tenaga pengaktifan baharu, maka lebih banyak perlanggaran berkesan dan kadar tindak balas meningkat.",
   "Mangkin tidak mengubah delta H dan tidak mengubah kuantiti hasil, hanya kadar tindak balas."
+ ],
+ "atommodels": [
+  "Dalton menganggap atom sebagai sfera pepejal yang sangat kecil dan tidak boleh dibahagi.",
+  "Thomson menemui elektron dan mencadangkan atom ialah sfera bercas positif dengan elektron tertanam di dalamnya.",
+  "Rutherford menembak zarah alfa pada kerajang emas. Kebanyakan menembusi lurus, sedikit terpesong dan sangat sedikit dipantul balik.",
+  "Kesimpulan, atom mempunyai nukleus yang kecil, padat dan bercas positif, dikelilingi ruang kosong yang besar.",
+  "Bohr mencadangkan elektron mengorbit nukleus dalam petala tenaga tertentu. Chadwick kemudian menemui neutron dalam nukleus."
+ ],
+ "isotopes": [
+  "Isotop ialah atom bagi unsur yang sama dengan bilangan proton yang sama tetapi bilangan neutron yang berbeza.",
+  "Karbon-12 dan karbon-14 ialah dua isotop karbon. Proton berwarna merah, neutron berwarna kelabu.",
+  "Kedua-duanya mempunyai 6 proton. Karbon-12 mempunyai 6 neutron manakala karbon-14 mempunyai 8 neutron.",
+  "Nombor nukleon ialah jumlah proton dan neutron, 12 dan 14.",
+  "Bilangan elektron dan susunan elektron adalah sama, iaitu 2 perpuluhan 4. Maka sifat kimia isotop adalah sama.",
+  "Jisimnya berbeza, maka sifat fizik seperti ketumpatan dan takat lebur sedikit berbeza."
+ ],
+ "diffusion": [
+  "Satu hablur kalium manganat, VII, diletakkan di dasar air sejuk dan air panas.",
+  "Zarah hablur bergerak secara rawak daripada kawasan kepekatan tinggi ke kawasan kepekatan rendah. Ini dipanggil resapan.",
+  "Resapan berlaku kerana zarah sentiasa bergerak dan terdapat ruang antara zarah air.",
+  "Dalam air panas zarah mempunyai tenaga kinetik lebih tinggi, maka resapan berlaku lebih pantas."
+ ],
+ "cooling": [
+  "Naftalena cecair disejukkan. Zarah bergerak bebas dan suhu menurun.",
+  "Pada takat beku, 80 darjah Celsius, suhu tidak berubah. Zarah mula tersusun rapat dan teratur membentuk pepejal.",
+  "Tenaga haba yang dibebaskan semasa pemejalan mengimbangi haba yang hilang ke persekitaran. Maka suhu kekal malar.",
+  "Semua zarah telah menjadi pepejal. Suhu menurun semula. Zarah hanya bergetar pada kedudukan tetap."
+ ],
+ "molecon": [
+  "Satu mol ialah kuantiti bahan yang mengandungi enam perpuluhan kosong dua darab sepuluh kuasa dua puluh tiga zarah, iaitu pemalar Avogadro.",
+  "Satu mol karbon dan satu mol air diletakkan pada penimbang.",
+  "Kedua-duanya mengandungi bilangan zarah yang sama, enam perpuluhan kosong dua darab sepuluh kuasa dua puluh tiga, walaupun jenis zarahnya berbeza.",
+  "Tetapi jisimnya berbeza. Jisim satu mol bahan ialah jisim molar, karbon 12 g dan air 18 g.",
+  "Gunakan n sama dengan jisim dibahagi dengan jisim molar dan N sama dengan n darab enam perpuluhan kosong dua darab sepuluh kuasa dua puluh tiga. Contoh, 36 g air ialah 2 mol."
+ ],
+ "empirical": [
+  "Pita magnesium yang telah ditimbang dipanaskan dalam mangkuk pijar bertutup.",
+  "Magnesium terbakar dengan nyalaan putih terang dan bergabung dengan oksigen membentuk serbuk putih magnesium oksida.",
+  "Jisim Mg ialah 0 perpuluhan 24 gram. Jisim MgO ialah 0 perpuluhan 40 gram. Maka jisim oksigen yang bergabung ialah 0 perpuluhan 16 gram.",
+  "Tukar jisim kepada mol, Mg 0 perpuluhan 24 bahagi 24 ialah 0 perpuluhan 01 mol. O 0 perpuluhan 16 bahagi 16 ialah 0 perpuluhan 01 mol.",
+  "Nisbah mol Mg kepada O ialah 1 , 1.",
+  "Formula empirik ialah MgO."
+ ],
+ "noblegas": [
+  "Helium, neon dan argon ialah gas adi dalam Kumpulan 18.",
+  "Helium mempunyai 2 elektron, duplet. Neon ialah 2 perpuluhan 8 dan argon ialah 2 perpuluhan 8.8, oktet.",
+  "Petala terluar yang penuh menjadikan atomnya sangat stabil.",
+  "Maka gas adi wujud sebagai atom monoatom dan tidak menderma, menerima atau berkongsi elektron. Ia tidak reaktif.",
+  "Kegunaan, helium dalam belon, neon dalam papan iklan dan argon dalam mentol lampu."
+ ],
+ "group1": [
+  "Litium, natrium dan kalium dimasukkan ke dalam air yang mengandungi fenolftalein.",
+  "Litium bergerak perlahan di permukaan air dan menghasilkan gelembung gas hidrogen.",
+  "Natrium bergerak lebih laju. Kalium bergerak paling laju dan terbakar dengan nyalaan ungu.",
+  "Larutan bertukar merah jambu kerana terbentuk alkali, logam hidroksida.",
+  "Menuruni kumpulan, saiz atom bertambah. Elektron valens lebih jauh daripada nukleus maka lebih mudah dilepaskan.",
+  "Kereaktifan logam Kumpulan 1 bertambah menuruni kumpulan."
+ ],
+ "group17": [
+  "Larutan kalium bromida tidak berwarna. Gas klorin akan dialirkan ke dalamnya.",
+  "Gas klorin dialirkan. Larutan beransur menjadi perang jingga.",
+  "Pada peringkat zarah, molekul klorin mendekati ion bromida.",
+  "Ion bromida menderma elektron kepada atom klorin.",
+  "Klorin menjadi ion klorida. Atom bromin bergabung membentuk molekul bromin yang berwarna perang jingga.",
+  "Klorin lebih reaktif daripada bromin maka klorin menyesarkan bromin, klorin tambah 2 ion bromida menghasilkan 2 ion klorida tambah bromin."
+ ],
+ "period3": [
+  "Unsur Kala 3 ialah natrium, magnesium, aluminium, silikon, fosforus, sulfur, klorin dan argon.",
+  "Kesemuanya mempunyai tiga petala berisi elektron. Susunan elektronnya ialah 2 perpuluhan 8.1 hingga 2 perpuluhan 8.8.",
+  "Bilangan elektron valens bertambah daripada 1 hingga 8 dari kiri ke kanan.",
+  "Cas nukleus bertambah, maka tarikan ke atas elektron lebih kuat dan saiz atom berkurang.",
+  "Sifat oksida berubah, oksida bes, kemudian amfoterik, kemudian oksida asid.",
+  "Sifat unsur berubah daripada logam kepada bukan logam merentasi kala."
+ ],
+ "mgcl2": [
+  "Atom magnesium, dua lapan dua, mempunyai 2 elektron valens. Setiap atom klorin, dua lapan tujuh, mempunyai 7 elektron valens.",
+  "Dua atom klorin mendekati satu atom magnesium.",
+  "Magnesium perlu melepaskan 2 elektron. Setiap klorin perlu menerima 1 elektron untuk mencapai oktet.",
+  "Satu elektron dipindahkan kepada setiap atom klorin.",
+  "Magnesium menjadi ion ion magnesium dan setiap klorin menjadi ion klorida.",
+  "Ion positif dan negatif saling menarik melalui daya tarikan elektrostatik yang kuat.",
+  "Formula ialah magnesium klorida kerana satu ion ion magnesium memerlukan dua ion klorida untuk mengimbangi cas."
+ ],
+ "multibond": [
+  "Dalam karbon dioksida, atom karbon mempunyai 4 elektron valens dan setiap atom oksigen mempunyai 6.",
+  "Karbon berkongsi 2 elektron dengan setiap oksigen. Setiap oksigen menyumbang 2 elektron.",
+  "Setiap dua pasangan elektron yang dikongsi menjadi ikatan kovalen ganda dua. Semua atom mencapai oktet.",
+  "Dalam nitrogen, setiap atom mempunyai 5 elektron valens dan memerlukan 3 lagi untuk mencapai oktet.",
+  "Dua atom nitrogen berkongsi 3 elektron setiap satu, iaitu tiga pasangan elektron.",
+  "Tiga pasangan dikongsi membentuk ikatan kovalen ganda tiga. Setiap nitrogen juga mempunyai satu pasangan elektron bebas."
+ ],
+ "conduct": [
+  "Natrium klorida pepejal, ion terikat kuat dalam kekisi dan tidak bebas bergerak. Mentol tidak menyala.",
+  "Apabila dileburkan atau dilarutkan dalam air, kekisi runtuh dan ion menjadi bebas bergerak.",
+  "Ion positif bergerak ke elektrod negatif dan ion negatif ke elektrod positif. Ion membawa cas, maka mentol menyala.",
+  "Sebatian kovalen terdiri daripada molekul neutral. Tiada ion bebas, maka ia tidak mengalirkan elektrik."
+ ],
+ "simplegiant": [
+  "Dua bahan dipanaskan dengan cara yang sama, sebatian kovalen ringkas dan natrium klorida.",
+  "Dalam sebatian kovalen ringkas, atom terikat kuat dalam molekul tetapi daya tarikan antara molekul adalah lemah.",
+  "Daya yang lemah mudah diatasi dengan sedikit tenaga haba, maka takat lebur rendah.",
+  "Dalam natrium klorida, setiap ion ditarik kuat oleh banyak ion bercas bertentangan melalui ikatan ion.",
+  "Tenaga haba yang sangat banyak diperlukan untuk mengatasi daya yang kuat itu, maka takat lebur tinggi."
+ ],
+ "metallic": [
+  "Dalam logam, atom melepaskan elektron valens. Terbentuk ion logam positif yang tersusun dalam kekisi.",
+  "Elektron valens bergerak bebas di antara ion, dipanggil lautan elektron.",
+  "Apabila beza keupayaan dikenakan, elektron bebas mengalir dan membawa cas. Logam mengalirkan elektrik.",
+  "Apabila logam ditempa, lapisan ion menggelongsor melepasi satu sama lain.",
+  "Ikatan logam tidak putus kerana lautan elektron masih menarik ion positif. Maka logam boleh ditempa dan ditarik."
+ ],
+ "strongweak": [
+  "Dua asid dengan kepekatan yang sama, asid hidroklorik dan asid etanoik. Setiap molekul asid ditunjukkan sebagai HA.",
+  "Asid kuat mengion lengkap dalam air. Semua molekul menghasilkan ion ion H.",
+  "Asid lemah mengion separa. Hanya sedikit molekul menjadi ion dan tindak balas boleh berbalik.",
+  "Asid kuat mempunyai kepekatan ion ion H yang lebih tinggi, maka pH-nya lebih rendah.",
+  "Kekuatan asid bergantung pada darjah pengionan, bukan pada kepekatan asid."
+ ],
+ "phscale": [
+  "Skala pH daripada 0 hingga 14 mengukur keasidan atau kealkalian larutan.",
+  "Pada pH 1, larutan sangat berasid. Terdapat banyak ion ion H.",
+  "Apabila pH meningkat, kepekatan ion ion H berkurang. Setiap kenaikan 1 unit pH, kepekatan ion H menjadi sepuluh kali lebih rendah.",
+  "Pada pH 7, larutan neutral. Kepekatan ion H sama dengan ion hidroksida.",
+  "Apabila pH melebihi 7, kepekatan ion hidroksida semakin tinggi.",
+  "Pada pH 13, larutan sangat beralkali dengan banyak ion ion hidroksida."
+ ],
+ "neutral": [
+  "Asid hidroklorik mengandungi ion ion H dan ion klorida. Natrium hidroksida mengandungi ion natrium dan ion hidroksida.",
+  "Apabila dicampur, semua ion bergerak bebas dalam larutan.",
+  "Ion ion H daripada asid bergabung dengan ion ion hidroksida daripada alkali.",
+  "Terbentuk molekul air. Tindak balas ini membebaskan haba, maka suhu meningkat.",
+  "Ion ion natrium dan ion klorida tidak berubah. Ia kekal dalam larutan sebagai garam natrium klorida."
+ ],
+ "standard": [
+  "Untuk menyediakan 250 mililiter larutan natrium karbonat 0 perpuluhan 100 mol per desimeter padu, timbang tepat 2 perpuluhan 65 gram natrium karbonat.",
+  "Pindahkan pepejal ke dalam bikar dan larutkan dengan sedikit air suling.",
+  "Pindahkan larutan ke dalam kelalang volumetrik 250 mililiter menggunakan corong. Bilas bikar dan corong dengan air suling dan masukkan bilasan.",
+  "Tambahkan air suling sehingga hampir tanda, kemudian gunakan penitis sehingga bahagian bawah meniskus tepat pada tanda.",
+  "Sumbat kelalang dan songsangkan beberapa kali untuk mencampurkan larutan.",
+  "Kepekatan, bilangan mol sama dengan 2 perpuluhan 65 dibahagi dengan 106 sama dengan 0 perpuluhan 025 mol. Kepekatan sama dengan 0 perpuluhan 025 dibahagi dengan 0 perpuluhan 250 sama dengan 0 perpuluhan 100 mol per desimeter padu."
+ ],
+ "acidreact": [
+  "Asid hidroklorik bertindak balas dengan magnesium. Pita magnesium semakin susut dan gelembung gas terhasil.",
+  "Gas dikumpulkan dalam tabung uji terbalik.",
+  "Kayu uji menyala didekatkan. Gas terbakar dengan bunyi \"pop\", maka gas ialah hidrogen. Garam yang terbentuk ialah magnesium klorida.",
+  "Asid hidroklorik bertindak balas dengan kalsium karbonat. Gelembung gas terhasil.",
+  "Gas dialirkan ke dalam air kapur.",
+  "Air kapur menjadi keruh. Maka gas ialah karbon dioksida. Hasil lain ialah garam dan air."
+ ],
+ "salts": [
+  "Garam tak terlarutkan disediakan melalui tindak balas pemendakan. Larutan plumbum, II, nitrat dicampurkan dengan larutan kalium iodida.",
+  "Mendakan kuning plumbum, II, iodida terbentuk dan mendak ke dasar.",
+  "Persamaan ion, ion plumbum dua tambah 2 ion iodida menghasilkan plumbum dua iodida. Mendakan ditapis, dibilas dengan air suling dan dikeringkan.",
+  "Garam terlarutkan disediakan daripada asid dan oksida logam. Serbuk kuprum, II, oksida ditambah kepada asid sulfurik panas sehingga berlebihan.",
+  "Campuran ditapis untuk membuang kuprum, II, oksida yang berlebihan. Hasil turasan ialah larutan biru kuprum, II, sulfat.",
+  "Larutan dipanaskan untuk menyejat sebahagian air dan disejukkan supaya hablur garam terbentuk."
+ ],
+ "rategraph": [
+  "Isi padu gas yang dibebaskan diplotkan melawan masa. Graf mula curam kemudian semakin landai.",
+  "Graf menjadi landai kerana bahan tindak balas semakin habis dan kadar tindak balas berkurang.",
+  "Kadar tindak balas purata ialah jumlah isi padu gas dibahagi jumlah masa. Contohnya antara 0 hingga 30 saat.",
+  "Kadar tindak balas pada masa tertentu ditentukan dengan melukis tangen pada titik itu. Kecerunan tangen ialah kadar tindak balas pada masa tersebut."
+ ],
+ "factors": [
+  "Dua bekas mengandungi bahan tindak balas yang sama. Bekas kanan mempunyai kepekatan yang lebih tinggi, maka lebih banyak zarah.",
+  "Dalam isi padu yang sama, zarah lebih rapat. Perlanggaran antara zarah menjadi lebih kerap.",
+  "Kekerapan perlanggaran berkesan meningkat, maka kadar tindak balas lebih tinggi. Prinsip sama untuk tekanan gas dan saiz zarah yang lebih kecil."
+ ],
+ "alloys": [
+  "Dalam logam tulen, atom yang sama saiz tersusun teratur dalam lapisan.",
+  "Apabila daya dikenakan, lapisan atom mudah menggelongsor. Logam tulen lembut dan mudah ditempa.",
+  "Dalam aloi, atom unsur lain yang berbeza saiz menggangu susunan teratur.",
+  "Atom asing menghalang lapisan daripada menggelongsor. Maka aloi lebih keras dan kuat."
  ]
 }

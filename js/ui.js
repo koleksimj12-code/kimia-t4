@@ -80,7 +80,7 @@
     const ex = S().exams[ch.id], p = C.chapterProgress(ch);
     view().innerHTML = topbar(t('chapter') + ' ' + ch.no, '#/') + banner(ch, t('chapter') + ' ' + ch.no, esc(ch.title), '<p>' + esc(ch.blurb) + '</p><div class="bprog"><i style="width:' + p.pct + '%"></i></div>') + '<div class="pad">' +
       '<div class="path" style="' + chs(ch) + '">' + ch.nodes.map((n, i) => { const st = C.nodeState(n.id), un = C.nodeUnlocked(n.id); return '<a class="node ' + (un ? '' : 'lock') + ' ' + st.level + '" href="#/node/' + n.id + '"><div class="dot">' + (un ? (st.level === 'lMastered' ? '★' : i + 1) : '🔒') + '</div><div class="grow"><b>' + rich(n.title) + '</b><small>' + n.minutes + ' ' + t('min') + ' · ' + n.questions.length + ' ' + t('questions') + '</small>' + (un ? bar(st.strength, st.level === 'lMastered' ? 'gold' : 'ac') : '<small>' + t('lockedHint') + '</small>') + '</div>' + (un ? pill(st.level) : '') + '</a>'; }).join('') + '</div>' +
-      Rewards.chapterExtras(ch) + '<a class="card cta exam" style="' + chs(ch) + '" href="#/exam/' + ch.id + '"><div class="ctaic">🎓</div><div class="grow"><small>' + t('exam') + (ex ? ' · ' + t('bestScore') + ' ' + ex.best + '%' : '') + '</small><b>' + t('examStart') + '</b><span class="go">›</span></div></a></div>';
+      Rewards.chapterExtras(ch) + Explain.chapterCards(ch.id) + '<a class="card cta exam" style="' + chs(ch) + '" href="#/exam/' + ch.id + '"><div class="ctaic">🎓</div><div class="grow"><small>' + t('exam') + (ex ? ' · ' + t('bestScore') + ' ' + ex.best + '%' : '') + '</small><b>' + t('examStart') + '</b><span class="go">›</span></div></a></div>';
   }
 
   function viewNode(id) {
@@ -89,7 +89,7 @@
     const ex = n.example, next = m.ch.nodes[m.idx + 1];
     view().innerHTML = '<header class="top"><a class="back" href="#/ch/' + m.ch.id + '" aria-label="' + t('back') + '">‹</a><h1>' + ico(m.ch) + ' ' + m.ch.no + '.' + (m.idx + 1) + '</h1><a class="chip pr" href="#/practice/' + id + '">✏️ ' + t('practise') + '</a></header>' +
       banner(m.ch, t('chapter') + ' ' + m.ch.no + ' · ' + n.minutes + ' ' + t('min'), rich(n.title)) + '<article class="pad learn" style="' + chs(m.ch) + '">' +
-      '<div class="goals"><b>🎯 ' + t('goals') + '</b><ul>' + n.goals.map((g) => '<li>' + rich(g) + '</li>').join('') + '</ul></div>' + blocks(n.learn, id) +
+      '<div class="goals"><b>🎯 ' + t('goals') + '</b><ul>' + n.goals.map((g) => '<li>' + rich(g) + '</li>').join('') + '</ul></div>' + blocks(n.learn, id) + Explain.nodeCards(id) +
       '<div class="card ex"><b class="exh">🧪 ' + t('example') + '</b><h3>' + rich(ex.title) + '</h3><p>' + rich(ex.problem) + '</p><ol class="exsteps">' + ex.steps.map((s2, i) => '<li class="' + (i === 0 ? 'show' : '') + '">' + rich(s2) + '</li>').join('') + '</ol><button class="btn ghost" data-act="exstep">' + t('next') + '</button></div>' +
       '<div class="card endcta"><div class="between">' + pill(st.level) + '<span>' + t('mastery') + ' ' + st.strength + '%</span></div>' + bar(st.strength, 'ac') +
       '<a class="btn" href="#/practice/' + id + '">✏️ ' + t('startPractice') + '</a>' + (st.sessions === 0 ? '<a class="btn ghost" href="#/skip/' + id + '">' + t('skipTest') + '</a><small class="muted">' + t('skipTestHint') + '</small>' : '') + (st.strength >= 60 && next ? '<a class="btn ghost" href="#/node/' + next.id + '">' + t('nextTopic') + ' ›</a>' : '') + '</div></article>';
@@ -160,7 +160,7 @@
     if (q.t === 'mcq') { document.querySelectorAll('.opt').forEach((b) => { const oi = +b.dataset.v; if (oi === q.a) b.classList.add('right'); else if (oi === resp) b.classList.add('wrong'); }); }
     if (q.t === 'tf') { document.querySelectorAll('.opt').forEach((b) => { const bv = b.dataset.v === 'true'; if (bv === q.a) b.classList.add('right'); else if (bv === resp) b.classList.add('wrong'); }); }
     const last = sess.i === sess.qs.length - 1 && !(sess.kind === 'node' && !sess.retry && sess.results.some((r) => !r.ok));
-    $('#fb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + t('correct') : '✗ ' + t('incorrect')) + '</b>' + (!ok ? '<div class="ca"><small>' + t('correctAnswer') + '</small><div>' + answerText(q) + '</div></div>' : '') + '<div class="ex"><small>' + t('explanation') + '</small><div>' + rich(q.e) + '</div></div>' + Rewards.whyHTML(q, resp) + '</div>';
+    $('#fb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + t('correct') : '✗ ' + t('incorrect')) + '</b>' + (!ok ? '<div class="ca"><small>' + t('correctAnswer') + '</small><div>' + answerText(q) + '</div></div>' : '') + '<div class="ex"><small>' + t('explanation') + '</small><div>' + rich(q.e) + '</div></div>' + Rewards.whyHTML(q, resp) + (ok ? '' : Explain.hint(q.id)) + '</div>';
     const btn = $('#chk'); btn.disabled = false; btn.dataset.act = 'next'; btn.textContent = (sess.i === sess.qs.length - 1 && !needRetry()) ? t('finish') : t('next');
     if (!ok) $('#fb').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     const hb = $('#hintbtn'); if (hb) hb.hidden = true;
