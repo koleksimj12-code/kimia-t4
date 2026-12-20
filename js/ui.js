@@ -212,10 +212,10 @@
   function viewLab(sim) {
     setNav('lab');
     if (!sim) {
-      view().innerHTML = topbar(t('labTitle')) + '<div class="pad"><p class="muted">' + t('labIntro') + '</p>' + [['balance', '⚖️', 'balanceD'], ['shells', '⚛️', 'shellsD'], ['collide', '💥', 'collideD'], ['mole', '🧮', 'moleD']].map((x) => '<a class="card cta lab" href="#/lab/' + x[0] + '"><div class="emoji">' + x[1] + '</div><div><b>' + t(x[0]) + '</b><p>' + t(x[2]) + '</p></div></a>').join('') + Explain.homeCard() + '</div>';
+      view().innerHTML = topbar(t('labTitle')) + '<div class="pad"><p class="muted">' + t('labIntro') + '</p>' + [['balance', '⚖️', 'balanceD'], ['shells', '⚛️', 'shellsD'], ['collide', '💥', 'collideD'], ['mole', '🧮', 'moleD']].map((x) => '<a class="card cta lab" href="#/lab/' + x[0] + '"><div class="emoji">' + x[1] + '</div><div><b>' + t(x[0]) + '</b><p>' + t(x[2]) + '</p></div></a>').join('') + ['ptable', 'phlab', 'titrlab', 'ratelab'].map((k) => { const m = (window.SimsMeta || {})[k]; return m ? '<a class="card cta lab" href="#/lab/' + k + '"><div class="emoji">' + m.ico + '</div><div><b>' + (S().lang === 'ms' ? m.ms : m.en) + '</b><p>' + (S().lang === 'ms' ? m.dms : m.den) + '</p></div></a>' : ''; }).join('') + Explain.homeCard() + '</div>';
       return;
     }
-    view().innerHTML = topbar(t(sim), '#/lab') + '<div class="pad" id="simhost"></div>';
+    view().innerHTML = topbar((window.SimsMeta && SimsMeta[sim]) ? (S().lang === 'ms' ? SimsMeta[sim].ms : SimsMeta[sim].en) : t(sim), '#/lab') + '<div class="pad" id="simhost"></div>';
     if (window.Sims && window.Sims[sim]) { window.Sims[sim]($('#simhost'), { t, rich, lang: S().lang }); const n = C.labUsed(); if (n.length) toastAch(n); }
   }
   function viewMe() {
