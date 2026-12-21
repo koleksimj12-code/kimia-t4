@@ -115,11 +115,11 @@
   }
   function sheetPage(id) {
     const ch = C().chapters.find((c) => c.id === id); if (!ch) return K().go('#/sheets');
-    K().setNav('me'); document.body.classList.add('sheetmode');
+    K().setNav('learn'); document.body.classList.add('sheetmode');
     K().view().innerHTML = K().topbar(r('sheet'), '#/sheets') + '<div class="pad sheetwrap"><div class="actions row noprint"><a class="btn" href="assets/sheets/' + ch.id + '.pdf" download target="_blank" rel="noopener">⬇️ ' + r('dlPdf') + '</a><button class="btn ghost" data-r="print">🖨️ ' + r('print') + '</button></div>' + sheetHTML(ch) + '</div>';
   }
   function sheetsPage() {
-    K().setNav('me');
+    K().setNav('learn');
     K().view().innerHTML = K().topbar(r('sheets'), '#/me') + '<div class="pad"><p class="muted">' + r('sheetsD') + '</p>' + C().chapters.map((ch) => '<a class="card cta" style="--ac:' + THEMEC[ch.no] + '" href="#/sheet/' + ch.id + '"><div class="ctaic">' + K().ico(ch) + '</div><div class="grow"><small class="bno">Bab ' + ch.no + '</small><b>' + esc(ch.title) + '</b><span class="go">' + r('openSheet') + ' ›</span></div></a>').join('') + '</div>';
   }
   function printWith(css, cls) { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); if (cls) document.body.classList.add(cls); const done = () => { st.remove(); if (cls) document.body.classList.remove(cls); window.removeEventListener('afterprint', done); }; window.addEventListener('afterprint', done); window.print(); }
@@ -171,7 +171,7 @@
     return C().shuffle(list.slice());
   }
   function challengeIntro() {
-    stopChallenge(); K().setNav('lab'); const c = S().chal || { best: 0, plays: 0 };
+    stopChallenge(); K().setNav('practise'); const c = S().chal || { best: 0, plays: 0 };
     K().view().innerHTML = K().topbar(r('challenge'), '#/') + '<div class="pad"><div class="card blitzcard"><div class="big center">⚡</div><p>' + r('challengeD') + '</p><div class="stats3"><div><b>' + (c.best || 0) + '</b><small>' + r('best') + '</small></div><div><b>' + (c.plays || 0) + '</b><small>' + r('plays') + '</small></div></div>' +
       '<label class="fld"><b>' + r('scope') + '</b><select id="cscope"><option value="all">' + r('scopeAll') + '</option>' + C().chapters.map((x) => '<option value="' + x.id + '">Bab ' + x.no + ' — ' + esc(x.title) + '</option>').join('') + '</select></label><button class="btn wide" data-r="cstart">⚡ ' + r('start') + '</button></div></div>';
   }
@@ -223,5 +223,5 @@
   window.addEventListener('hashchange', () => { stopChallenge(); });
   function leave() { document.body.classList.remove('sheetmode'); }
 
-  window.Rewards = { sheetHTML, after, homeCards, meCards, chapterExtras, whyHTML, badgeRow, leave, stopChallenge, pages: { challenge: challengeIntro, cert: certPage, sheets: sheetsPage, sheet: sheetPage }, strings: R };
+  window.Rewards = { sheetHTML, weeklyCard, after, homeCards, meCards, chapterExtras, whyHTML, badgeRow, leave, stopChallenge, pages: { challenge: challengeIntro, cert: certPage, sheets: sheetsPage, sheet: sheetPage }, strings: R };
 })();

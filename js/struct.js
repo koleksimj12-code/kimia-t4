@@ -58,7 +58,7 @@
   const TYPEL = { calc: 'Kiraan', mix: 'Kiraan + bertulis', text: 'Bertulis' };
   const isCalc = (q) => q.type === 'calc' || q.type === 'mix';
   function list() {
-    K().setNav('home'); const all = DATA(), chs = Array.from(new Set(all.map((q) => q.ch))).sort((a, b) => a - b);
+    K().setNav('practise'); const all = DATA(), chs = Array.from(new Set(all.map((q) => q.ch))).sort((a, b) => a - b);
     const sh = all.filter((q) => (!filt.ch || q.ch === filt.ch) && (filt.type === 'all' || (filt.type === 'calc' ? isCalc(q) : !isCalc(q) || q.type === 'mix')));
     const tot = all.reduce((a, q) => a + maxOf(q), 0), got = all.reduce((a, q) => a + Math.min(bestOf(q.id), maxOf(q)), 0), full = all.filter((q) => bestOf(q.id) >= maxOf(q)).length;
     let h = K().topbar(tr('Structured and calculation questions', 'Soalan struktur dan kiraan'), '#/') + '<div class="pad">' +
@@ -82,7 +82,7 @@
     return '<div class="sqstep" data-s="' + i + '"><div class="sqq"><b>' + lab + '</b> ' + esc(st.q) + ' ' + mk + '</div>' + inp + (st.hint ? '<button type="button" class="sqhint" data-hint="' + i + '">💡 ' + tr('Hint', 'Petunjuk') + '</button><div class="sqhintbox" hidden>' + esc(st.hint) + '</div>' : '') + '<div class="sqres" id="sqr' + i + '"></div></div>';
   }
   function question(id) {
-    const q = DATA().find((x) => x.id === id); if (!q) return list(); K().setNav('home'); cur = { q: q, checked: false, over: {}, resps: [] };
+    const q = DATA().find((x) => x.id === id); if (!q) return list(); K().setNav('practise'); cur = { q: q, checked: false, over: {}, resps: [] };
     K().view().innerHTML = K().topbar(esc(q.ti), '#/struct') + '<div class="pad sqwrap"><div class="card sqstem"><small class="muted">Bab ' + q.ch + ' · ' + maxOf(q) + ' ' + tr('marks', 'markah') + ' · ' + (bestOf(q.id) ? tr('best', 'terbaik') + ' ' + bestOf(q.id) + '/' + maxOf(q) : tr('new', 'baharu')) + '</small><p>' + esc(q.stem).replace(/\n/g, '<br>') + '</p>' + (q.given ? '<p class="sqgiven">' + esc(q.given) + '</p>' : '') + '</div>' +
       q.steps.map(stepHTML).join('') + '<div id="sqtot"></div><div class="actions row"><button class="btn" id="sqCheck">✅ ' + tr('Check answers', 'Semak jawapan') + '</button></div><p class="muted"><small>' + (q.steps.some((s) => s.t === 'num') ? tr('Numbers: you may write 6.02×10^23 or 6.02e23. ', 'Nombor: boleh tulis 6.02×10^23 atau 6.02e23. ') : '') + tr('You can still earn marks for later steps by using your own earlier answers.', 'Anda masih boleh dapat markah langkah seterusnya dengan menggunakan jawapan anda sendiri.') + '</small></p></div>';
   }

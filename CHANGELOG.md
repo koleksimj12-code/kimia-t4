@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.0
+- Redesign: new 5-tab layout (Home, Learn, Practise, Labs, Me) with one consistent visual system.
+- Home is now a compact dashboard: profile and level, today's actions, quick practice, chapter list.
+- Learn holds chapters and study aids; Practise holds reviews, tests, exams and memorising tools; Labs groups virtual labs, chemical bonds and simulations; Me is settings, progress and backup.
+- Duplicate entry points removed. Progress, profiles and backups are unchanged.
+
 ## 1.14.1
 - Adding a profile while the current one is still unnamed now names that profile and keeps all its existing progress (no empty second profile).
 

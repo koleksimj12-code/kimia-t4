@@ -307,3 +307,19 @@ ol.wsteps{margin:0;padding-left:20px}ol.wsteps li{margin:8px 0;line-height:1.5}
 body.standalone{background:#fff;color:#111;padding:12px}body.standalone .packdoc{max-width:800px;margin:0 auto}
 .pfsafe .btn,.pfbox .btn,.card .actions.row .btn{white-space:normal;text-align:center}
 .vltabs .chip{flex:1 1 auto;font-size:.85rem;padding:6px 10px}
+/* v18: unified layout system (hubs) */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 16px 8px}.sec h2{margin:0;font-size:1.05rem;letter-spacing:.01em}.seeall{font-size:.85rem;font-weight:600;color:var(--pri)}.secsub{margin:-4px 16px 8px;color:var(--muted);font-size:.88rem}
+.pad>.sec{margin-left:0;margin-right:0}.pad>.secsub{margin-left:0;margin-right:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px}.pad>.tiles{margin:0}.tiles.one{grid-template-columns:1fr}
+.tile{position:relative;display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:12px;color:inherit;text-decoration:none;min-height:72px}
+.tile:hover{border-color:var(--ac)}.tile .ti{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;font-size:1.25rem;background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.tile .tt{display:grid;gap:2px;min-width:0}.tile b{font-size:.92rem;line-height:1.25}.tile small{color:var(--muted);font-size:.78rem;line-height:1.3}.tile.wide{padding:14px}.tile.wide small{font-size:.84rem}
+.tbadge{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ac);color:#fff;font-size:.75rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.hero2{padding:14px 16px;border-top:4px solid var(--pri)}.h2who{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;margin-bottom:10px}.h2who small{display:block;color:var(--muted)}.lvlb{text-align:center;background:var(--keybg);border-radius:12px;padding:4px 12px}.lvlb small{display:block;font-size:.65rem;text-transform:uppercase;color:var(--muted)}.lvlb b{font-size:1.3rem}.xpl{font-size:.85rem;color:var(--muted);margin-bottom:4px}.hero2 .stats3{margin:12px 0 8px}.hero2 .bar{margin:0}
+.chlist{display:grid;gap:8px;margin:0 16px}.pad>.chlist{margin:0}
+.chrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:var(--r);box-shadow:var(--shadow);padding:10px 12px;color:inherit;text-decoration:none}
+.chrow .chn{flex:none;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,var(--ac) 14%,transparent);display:inline-flex;align-items:center;justify-content:center;font-size:1.3rem}
+.chrow b{display:block;font-size:.95rem;line-height:1.25}.chrow .bno{color:var(--ac);font-weight:700;text-transform:uppercase;font-size:.68rem;letter-spacing:.04em}.chrow small{color:var(--muted)}.chrow .bar{margin:5px 0 3px;height:6px}.chrow .go{color:var(--muted);font-size:1.3rem}.chrow .chb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:.84rem;margin:2px 0}
+.fold{padding:10px 14px}.fold summary{cursor:pointer;font-weight:700}.fold .ach{margin-top:10px}
+.pad>.card{margin-left:0;margin-right:0}
+@media (min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}.tiles.one{grid-template-columns:1fr 1fr}.chlist{grid-template-columns:1fr 1fr}}

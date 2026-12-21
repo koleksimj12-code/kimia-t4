@@ -43,7 +43,7 @@
     return h + '<footer class="pk-f">Kimia T4 · bahan belajar tidak rasmi berdasarkan DSKP Kimia Tingkatan 4 KSSM · semak dengan buku teks dan guru</footer></div>';
   }
   function route() {
-    K().setNav('me'); document.body.classList.remove('packmode'); const ids = chosen();
+    K().setNav('learn'); document.body.classList.remove('packmode'); const ids = chosen();
     const chk = (k, label) => '<label class="between"><span>' + label + '</span><input type="checkbox" data-pk="opt" data-k="' + k + '"' + (opt[k] ? ' checked' : '') + '></label>';
     K().view().innerHTML = K().topbar(tr('Revision packs', 'Pek ulang kaji'), '#/me') + '<div class="pad"><div class="card"><p class="muted">' + tr('Make a printable summary from the chapters you choose. Save it as a PDF, print it, or download one file that opens offline on any device.', 'Hasilkan ringkasan boleh cetak daripada bab pilihan anda. Simpan sebagai PDF, cetak, atau muat turun satu fail yang boleh dibuka luar talian pada mana-mana peranti.') + '</p>' +
       '<h3>' + tr('Chapters', 'Bab') + '</h3><div class="vlind">' + C().chapters.map((c) => '<button type="button" class="chip' + (ids.indexOf(c.id) >= 0 ? ' on' : '') + '" data-pk="ch" data-id="' + c.id + '">Bab ' + c.no + '</button>').join('') + '<button type="button" class="chip sm" data-pk="all">' + tr('All', 'Semua') + '</button></div>' +

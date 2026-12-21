@@ -269,7 +269,7 @@
 
   function card(x, e) { return '<a class="card cta" href="#/explain/' + x.id + '"><div class="ctaic" style="--ac:#2f4a82">' + x.icon + '</div><div class="grow"><b>' + esc(title(x)) + '</b><small>' + fmt(x.dur) + ' · ' + r('chapter') + ' ' + x.ch + (e.done[x.id] ? ' · ✅ ' + r('watched') : '') + '</small></div></a>'; }
   function hub() {
-    stop(); K().setNav('lab'); const e = ex();
+    stop(); K().setNav('learn'); const e = ex();
     const body = C().chapters.map((ch) => { const l = EXP.filter((x) => x.ch === ch.no); return l.length ? '<h2>' + r('chapter') + ' ' + ch.no + ' · ' + esc(ch.title) + '</h2>' + l.map((x) => card(x, e)).join('') : ''; }).join('');
     K().view().innerHTML = K().topbar(r('title'), '#/') + '<div class="pad"><p class="muted">' + r('desc') + '</p>' + body + '<p class="muted"><small>' + r('note') + '</small></p></div>';
   }
@@ -290,7 +290,7 @@
     return '<a class="card cta" href="#/explain"><div class="ctaic" style="--ac:#1f7a7a">🎬</div><div class="grow"><b>' + r('title') + '</b><small>' + r('desc') + '</small></div></a>';
   }
   function play(id) {
-    stop(); const x = EXP.find((e) => e.id === id); if (!x) return hub(); K().setNav('lab'); const e = ex();
+    stop(); const x = EXP.find((e) => e.id === id); if (!x) return hub(); K().setNav('learn'); const e = ex();
     K().view().innerHTML = K().topbar(title(x), '#/explain') + '<div class="pad xwrap"><svg id="xsvg" viewBox="0 0 600 340" role="img" aria-label="' + esc(title(x)) + '" preserveAspectRatio="xMidYMid meet"></svg>' +
       '<div class="xctl"><button class="xbtn" id="xplay" data-x="play" aria-label="' + r('play') + '">▶</button><button class="xbtn ghost" data-x="replay" aria-label="' + r('replay') + '">↺</button><input type="range" id="xseek" min="0" max="' + (x.dur * 20) + '" value="0" aria-label="' + r('min') + '"><span class="xtime" id="xtime">0:00</span></div>' +
       '<div class="xspd"><span>' + r('speed') + '</span><div class="seg" role="group">' + [0.5, 1, 1.5].map((v) => '<button data-x="spd" data-v="' + v + '" class="' + (v === 1 ? 'on' : '') + '">' + v + '×</button>').join('') + '</div></div>' +

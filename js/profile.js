@@ -17,7 +17,7 @@
   function fmtDate(t) { if (!t) return '—'; const d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
   function download(name, text) { const b = new Blob([text], { type: 'application/json' }), u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
   function doBackup() { download('kimia-t4-backup-' + C().dayKey() + '.json', C().exportAll()); C().markBackup(); K().toast('✅ ' + tr('Backup saved to your downloads.', 'Sandaran disimpan dalam muat turun anda.')); }
-  const needBackup = () => { const s = S(); return s.xp >= 100 && (!s.bk || Date.now() - s.bk > 7 * DAY); };
+  const needBackup = () => { const s = S(); return s.xp >= 300 && (!s.bk || Date.now() - s.bk > 14 * DAY); };
 
   // ---------- Home bar ----------
   function homeBar() {

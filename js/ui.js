@@ -63,20 +63,10 @@
   }
 
   // ---------- views ----------
-  function viewHome() {
-    setNav('home'); accent(null); const s = S(), lv = C.levelOf(s.xp), lo = C.levelFloor(lv), hi = C.levelFloor(lv + 1);
-    const due = C.dueIds().length, today = C.todayCount();
-    const cont = s.last && C.nodeMap[s.last] ? s.last : C.chapters[0].nodes[0].id, cm = C.nodeMap[cont];
-    view().innerHTML = '<header class="top home"><div class="logo">' + ART[2] + '</div><div class="grow"><h1>' + t('appName') + '</h1><p class="sub">' + t('tagline') + '</p></div><button class="chip sm" data-act="lang">' + (s.lang === 'en' ? 'MS' : 'EN') + '</button></header>' + Profile.homeBar() +
-      '<section class="card hero"><div class="heroart">' + ART[2] + '</div><div class="row"><div class="lvl"><small>' + t('level') + '</small><b>' + lv + '</b></div><div class="grow"><div class="between"><span>' + s.xp + ' XP</span><span>' + (hi - s.xp) + ' → ' + (lv + 1) + '</span></div>' + bar(100 * (s.xp - lo) / (hi - lo), 'light') + '</div></div>' +
-      '<div class="stats3"><div><b>🔥 ' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>🎯 ' + Math.min(today, GOAL) + '/' + GOAL + '</b><small>' + t('dailyGoal') + '</small></div><div><b>🧠 ' + Object.keys(s.cards).length + '</b><small>' + t('cardsLearned') + '</small></div></div>' + bar(100 * today / GOAL, 'light') + '</section>' +
-      '<a class="card cta go1" style="' + chs(cm.ch) + '" href="#/node/' + cont + '"><div class="ctaic">' + ico(cm.ch) + '</div><div class="grow"><small>' + (s.last ? t('pickUp') : t('noProgress')) + '</small><b>' + rich(cm.node.title) + '</b><span class="go">' + t('continue') + ' ›</span></div></a>' +
-      (due ? '<a class="card cta review" href="#/review"><div class="ctaic">🧠</div><div class="grow"><small>' + t('reviewDue') + '</small><b>' + due + ' ' + t('questions') + '</b><span class="go">' + t('reviewStart') + ' ›</span></div></a>' : '') +
-      Rewards.homeCards() + Cards.homeCard() + Explain.homeCard() + Struct.homeCard() + '<h2>' + t('chapters') + '</h2><div class="chapters">' + C.chapters.map((ch) => { const p = C.chapterProgress(ch); return '<a class="card ch" style="' + chs(ch) + '" href="#/ch/' + ch.id + '"><div class="chno">' + ico(ch) + '</div><div class="grow"><small class="bno">' + t('chapter') + ' ' + ch.no + '</small><b>' + esc(ch.title) + '</b><p>' + esc(ch.blurb) + '</p>' + bar(p.pct, 'ac') + '<small>' + p.done + '/' + p.total + ' ' + t('nodeDone') + '</small></div></a>'; }).join('') + '</div>';
-  }
+  function viewHome() { Hubs.home(); const l = $('.logo'); if (l) l.innerHTML = ART[2]; }
 
   function viewChapter(id) {
-    const ch = C.chapters.find((c) => c.id === id); if (!ch) return go('#/'); setNav('home'); accent(ch);
+    const ch = C.chapters.find((c) => c.id === id); if (!ch) return go('#/'); setNav('learn'); accent(ch);
     const ex = S().exams[ch.id], p = C.chapterProgress(ch);
     view().innerHTML = topbar(t('chapter') + ' ' + ch.no, '#/') + banner(ch, t('chapter') + ' ' + ch.no, esc(ch.title), '<p>' + esc(ch.blurb) + '</p><div class="bprog"><i style="width:' + p.pct + '%"></i></div>') + '<div class="pad">' +
       '<div class="path" style="' + chs(ch) + '">' + ch.nodes.map((n, i) => { const st = C.nodeState(n.id), un = C.nodeUnlocked(n.id); return '<a class="node ' + (un ? '' : 'lock') + ' ' + st.level + '" href="#/node/' + n.id + '"><div class="dot">' + (un ? (st.level === 'lMastered' ? '★' : i + 1) : '🔒') + '</div><div class="grow"><b>' + rich(n.title) + '</b><small>' + n.minutes + ' ' + t('min') + ' · ' + n.questions.length + ' ' + t('questions') + '</small>' + (un ? bar(st.strength, st.level === 'lMastered' ? 'gold' : 'ac') : '<small>' + t('lockedHint') + '</small>') + '</div>' + (un ? pill(st.level) : '') + '</a>'; }).join('') + '</div>' +
@@ -84,7 +74,7 @@
   }
 
   function viewNode(id) {
-    const m = C.nodeMap[id]; if (!m) return go('#/'); setNav('home'); accent(m.ch); const n = m.node, st = C.nodeState(id), un = C.nodeUnlocked(id);
+    const m = C.nodeMap[id]; if (!m) return go('#/'); setNav('learn'); accent(m.ch); const n = m.node, st = C.nodeState(id), un = C.nodeUnlocked(id);
     if (!un) { view().innerHTML = topbar(rich(n.title), '#/ch/' + m.ch.id) + '<div class="pad"><div class="card"><h2>🔒 ' + t('locked') + '</h2><p>' + t('lockedHint') + '</p><a class="btn" href="#/ch/' + m.ch.id + '">' + t('back') + '</a></div></div>'; return; }
     const ex = n.example, next = m.ch.nodes[m.idx + 1];
     view().innerHTML = '<header class="top"><a class="back" href="#/ch/' + m.ch.id + '" aria-label="' + t('back') + '">‹</a><h1>' + ico(m.ch) + ' ' + m.ch.no + '.' + (m.idx + 1) + '</h1><a class="chip pr" href="#/practice/' + id + '">✏️ ' + t('practise') + '</a></header>' +
@@ -194,41 +184,28 @@
     view().innerHTML = body + '</div></div>';
   }
   function renderExamResult(r, timeUp) {
-    const ch = sess.ch; setNav('home');
+    const ch = sess.ch; setNav('practise');
     view().innerHTML = '<div class="pad"><div class="center"><div class="big">' + (r.pct >= 80 ? '🎓' : r.pct >= 50 ? '👍' : '📚') + '</div><h2>' + t('examResult') + '</h2><div class="stats3"><div><b>' + r.pct + '%</b><small>' + t('score') + ' (' + r.score + '/' + r.total + ')</small></div><div><b>+' + r.xp + '</b><small>XP</small></div><div><b>' + S().exams[ch.id].best + '%</b><small>' + t('bestScore') + '</small></div></div></div>' +
       '<h3>' + t('review_answers') + '</h3>' + sess.results.map((x, i) => '<details class="card rv ' + (x.ok ? 'ok' : 'no') + '"><summary>' + (x.ok ? '✓' : '✗') + ' ' + (i + 1) + '. ' + rich(x.q.q).replace(/<[^>]*>/g, ' ').slice(0, 110) + '…</summary><div class="qtext">' + rich(x.q.q) + '</div>' + (x.skipped ? '' : '<p><small>' + t('yourAnswer') + '</small><br>' + respText(x.q, x.resp, x.view) + '</p>') + '<p><small>' + t('correctAnswer') + '</small><br>' + answerText(x.q) + '</p><p><small>' + t('explanation') + '</small><br>' + rich(x.q.e) + '</p>' + Rewards.whyHTML(x.q, x.skipped ? undefined : x.resp) + '</details>').join('') +
       '<div class="actions"><a class="btn" href="#/exam/' + ch.id + '">' + t('again') + '</a><a class="btn ghost" href="#/ch/' + ch.id + '">' + t('backToMap') + '</a></div></div>';
   }
   function viewExamIntro(id) {
-    const ch = C.chapters.find((c) => c.id === id); if (!ch) return go('#/'); setNav('home');
+    const ch = C.chapters.find((c) => c.id === id); if (!ch) return go('#/'); setNav('learn');
     view().innerHTML = topbar(t('exam') + ' · ' + t('chapter') + ' ' + ch.no, '#/ch/' + id) + '<div class="pad"><div class="card"><h2>' + esc(ch.title) + '</h2><p>' + t('examIntro') + '</p><a class="btn" href="#/exam-run/' + id + '">' + t('examStart') + '</a></div></div>';
   }
   function viewReview() {
-    setNav('review'); const due = C.dueIds().length;
+    setNav('practise'); const due = C.dueIds().length;
     view().innerHTML = topbar(t('review')) + '<div class="pad"><div class="card"><p>' + t('reviewIntro') + '</p><h2>' + due + ' ' + t('questions') + '</h2>' + (due ? '<a class="btn" href="#/review-run">' + t('reviewStart') + '</a>' : '<p class="muted">' + t('reviewNone') + '</p>') + '</div><p class="muted center">' + Object.keys(S().cards).length + ' ' + t('cardsLearned') + '</p></div>';
   }
 
   // ---------- lab / me ----------
   function viewLab(sim) {
     setNav('lab');
-    if (!sim) {
-      view().innerHTML = topbar(t('labTitle')) + '<div class="pad"><p class="muted">' + t('labIntro') + '</p>' + [['balance', '⚖️', 'balanceD'], ['shells', '⚛️', 'shellsD'], ['collide', '💥', 'collideD'], ['mole', '🧮', 'moleD']].map((x) => '<a class="card cta lab" href="#/lab/' + x[0] + '"><div class="emoji">' + x[1] + '</div><div><b>' + t(x[0]) + '</b><p>' + t(x[2]) + '</p></div></a>').join('') + ['ptable', 'phlab', 'titrlab', 'ratelab', 'saltlab', 'dotcross', 'bondlab'].map((k) => { const m = (window.SimsMeta || {})[k]; return m ? '<a class="card cta lab" href="#/lab/' + k + '"><div class="emoji">' + m.ico + '</div><div><b>' + (S().lang === 'ms' ? m.ms : m.en) + '</b><p>' + (S().lang === 'ms' ? m.dms : m.den) + '</p></div></a>' : ''; }).join('') + Explain.homeCard() + '</div>';
-      return;
-    }
+    if (!sim) return Hubs.labs();
     view().innerHTML = topbar((window.SimsMeta && SimsMeta[sim]) ? (S().lang === 'ms' ? SimsMeta[sim].ms : SimsMeta[sim].en) : t(sim), '#/lab') + '<div class="pad" id="simhost"></div>';
     if (window.Sims && window.Sims[sim]) { window.Sims[sim]($('#simhost'), { t, rich, lang: S().lang }); const n = C.labUsed(); if (n.length) toastAch(n); }
   }
-  function viewMe() {
-    setNav('me'); const s = S(), acc = s.stats.answered ? Math.round(100 * s.stats.correct / s.stats.answered) : 0;
-    const ex = Extra.meCards();
-    view().innerHTML = topbar(t('me')) + '<div class="pad">' + Profile.meCard() + ex.account + '<div class="card"><div class="stats3"><div><b>' + s.stats.answered + '</b><small>' + t('answered') + '</small></div><div><b>' + acc + '%</b><small>' + t('accuracy') + '</small></div><div><b>' + s.stats.sessions + '</b><small>' + t('sessions') + '</small></div></div><div class="stats3"><div><b>' + s.xp + '</b><small>XP</small></div><div><b>' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>' + (s.streak.best || 0) + '</b><small>🔥 best</small></div></div></div>' +
-      Rewards.meCards() + Pack.card() + Cards.homeCard() + '<h2>' + t('achievements') + '</h2><div class="ach">' + C.ACH.map((a) => '<div class="a ' + (s.ach[a[0]] ? 'on' : '') + '"><div class="ic">' + (s.ach[a[0]] ? a[1] : '🔒') + '</div><b>' + t('ach_' + a[0]) + '</b><small>' + t('ach_' + a[0] + '_d') + '</small></div>').join('') + '</div>' +
-      '<h2>' + t('settings') + '</h2><div class="card set"><div class="between"><span>' + t('language') + '</span><span class="seg"><button data-act="setlang" data-v="en" class="' + (s.lang === 'en' ? 'on' : '') + '">English</button><button data-act="setlang" data-v="ms" class="' + (s.lang === 'ms' ? 'on' : '') + '">Melayu</button></span></div>' +
-      '<div class="between"><span>' + t('theme') + '</span><span class="seg">' + ['auto', 'light', 'dark'].map((x) => '<button data-act="settheme" data-v="' + x + '" class="' + (s.theme === x ? 'on' : '') + '">' + t('theme' + x[0].toUpperCase() + x.slice(1)) + '</button>').join('') + '</span></div>' +
-      ex.size + '<label class="between"><span>' + t('openAll') + '</span><input type="checkbox" data-act="openall" ' + (s.openAll ? 'checked' : '') + '></label></div>' +
-      '<h2>' + t('backup') + '</h2><div class="card set"><div class="actions row"><button class="btn ghost" data-act="export">' + t('exportP') + '</button><label class="btn ghost">' + t('importP') + '<input type="file" accept="application/json,.json" data-act="import" hidden></label></div><button class="btn danger" data-act="reset">' + t('resetP') + '</button></div>' +
-      '<div class="card"><b>' + t('install') + '</b><p class="muted">' + t('installHint') + ' ' + t('offlineReady') + '</p>' + (deferredInstall ? '<button class="btn" data-act="install">' + t('install') + '</button>' : '') + '<p class="muted"><small>' + t('contentNote') + '</small></p></div>' + ex.links + '</div>';
-  }
+  function viewMe() { Hubs.me(); }
 
   // ---------- events ----------
   document.addEventListener('click', (e) => {
@@ -272,6 +249,8 @@
     if (a === 'exam-run') { const ch = C.chapters.find((c) => c.id === b); if (!ch) return go('#/'); accent(ch); return startSession('exam', C.examQuestions(ch, 10), { ch }); }
     if (a === 'lab') return viewLab(b);
     if (a === 'me') return viewMe();
+    if (a === 'learn') return Hubs.learn();
+    if (a === 'practise') return Hubs.practise();
     if (a === 'challenge' || a === 'cert' || a === 'sheets') return Rewards.pages[a]();
     if (a === 'sheet') return Rewards.pages.sheet(b);
     if (a === 'explain') return b ? Explain.play(b) : Explain.hub();
@@ -279,7 +258,6 @@
     if (a === 'cards') return Cards.hub();
     if (a === 'srs') return Cards.srs();
     if (a === 'profile') return Profile.page();
-    if (a === 'bond') return viewLab('bondlab');
     if (a === 'pack') return Pack.route(b);
     if (a === 'flash') return Cards.flash(decodeURIComponent(b || ''));
     if (a === 'match') return Cards.match(decodeURIComponent(b || ''));

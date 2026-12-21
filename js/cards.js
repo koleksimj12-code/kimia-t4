@@ -92,7 +92,7 @@
 
   // ---------- hub ----------
   function hub() {
-    stop(); K().setNav('lab'); const f = fc(); if (!validDeck(f.deck)) f.deck = 'terms';
+    stop(); K().setNav('practise'); const f = fc(); if (!validDeck(f.deck)) f.deck = 'terms';
     const n = items(f.deck).length, dl = dirLabels(f.deck);
     const opts = deckList().map((d) => '<option value="' + d.id + '"' + (d.id === f.deck ? ' selected' : '') + '>' + d.icon + ' ' + esc(d.name) + '</option>').join('');
     K().view().innerHTML = K().topbar(r('title'), '#/') + '<div class="pad">' + srsCard() + '<div class="card"><p class="muted">' + r('desc') + '</p>' +
@@ -108,7 +108,7 @@
 
   // ---------- flashcards ----------
   function flashStart(id) {
-    stop(); K().setNav('lab'); if (!validDeck(id)) return window.UIKit.go('#/cards');
+    stop(); K().setNav('practise'); if (!validDeck(id)) return window.UIKit.go('#/cards');
     const f = fc(); f.deck = id; let list = shuffle(items(id)); if (list.length > 20) list = list.slice(0, 20); if (!list.length) return window.UIKit.go('#/cards');
     st = { kind: 'flash', id: id, q: list, total: list.length, first: 0, seen: {}, flipped: false };
     flashDraw();
@@ -139,7 +139,7 @@
 
   // ---------- matching ----------
   function matchStart(id, pool, round, best) {
-    stop(); K().setNav('lab'); if (!validDeck(id)) return window.UIKit.go('#/cards');
+    stop(); K().setNav('practise'); if (!validDeck(id)) return window.UIKit.go('#/cards');
     const f = fc(); f.deck = id; const all = items(id); if (all.length < 3) return window.UIKit.go('#/cards');
     const n = Math.min(isSym(id) ? 6 : 5, all.length);
     let p = pool && pool.length >= n ? pool : shuffle(all); const pick = p.slice(0, n); p = p.slice(n);
@@ -193,7 +193,7 @@
   }
   const dueCount = () => { try { return srsInfo().due.length; } catch (e) { return 0; } };
   function srsStart() {
-    stop(); K().setNav('lab'); const inf = srsInfo(), store = srsStore();
+    stop(); K().setNav('practise'); const inf = srsInfo(), store = srsStore();
     const queue = inf.due.slice(0, SESSION); const room = SESSION - queue.length;
     if (room > 0 && inf.newLeft > 0) queue.push.apply(queue, shuffle(inf.fresh).slice(0, Math.min(room, inf.newLeft)));
     if (!queue.length) return srsEmpty(inf);

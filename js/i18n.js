@@ -2,7 +2,7 @@
 window.I18N = {
   en: {
     appName: 'Kimia T4', tagline: 'Form 4 Chemistry · KSSM',
-    home: 'Home', review: 'Review', lab: 'Lab', me: 'Me', chapters: 'Chapters', chapter: 'Chapter',
+    home: 'Home', review: 'Review', learn: 'Learn', practise: 'Practise', lab: 'Labs', me: 'Me', chapters: 'Chapters', chapter: 'Chapter',
     continue: 'Continue', start: 'Start', startPractice: 'Start practice', study: 'Study', practise: 'Practise', back: 'Back',
     nodes: 'topics', questions: 'questions', min: 'min', level: 'Level', streak: 'day streak', today: 'Today', dailyGoal: 'Daily goal',
     reviewDue: 'Review due', reviewNone: 'Nothing due right now. Come back later or practise a new topic.', reviewIntro: 'Questions you missed or learned earlier come back at spaced intervals so they stay in your memory.',
@@ -33,7 +33,7 @@ window.I18N = {
   },
   ms: {
     appName: 'Kimia T4', tagline: 'Kimia Tingkatan 4 · KSSM',
-    home: 'Utama', review: 'Ulang kaji', lab: 'Makmal', me: 'Saya', chapters: 'Bab', chapter: 'Bab',
+    home: 'Utama', review: 'Ulang kaji', learn: 'Belajar', practise: 'Berlatih', lab: 'Makmal', me: 'Saya', chapters: 'Bab', chapter: 'Bab',
     continue: 'Teruskan', start: 'Mula', startPractice: 'Mula latihan', study: 'Belajar', practise: 'Latihan', back: 'Kembali',
     nodes: 'topik', questions: 'soalan', min: 'min', level: 'Tahap', streak: 'hari berturut-turut', today: 'Hari ini', dailyGoal: 'Sasaran harian',
     reviewDue: 'Perlu diulang kaji', reviewNone: 'Tiada soalan perlu diulang kaji sekarang. Datang semula nanti atau cuba topik baharu.', reviewIntro: 'Soalan yang anda tersilap atau pelajari tadi akan muncul semula pada selang tertentu supaya kekal dalam ingatan.',
