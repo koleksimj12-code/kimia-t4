@@ -54,14 +54,14 @@
     const CONC = [0.01, 0.1, 1];
     host.innerHTML = '<div class="card vl">' +
       '<div class="vlrow" id="pRow"><label>' + tr('Solution', 'Bahan') + '<select id="pSol">' + SOL.map((s, i) => '<option value="' + i + '">' + esc(s.n) + '</option>').join('') + '</select></label>' +
-      '<label id="pCW">' + tr('Concentration', 'Kepekatan') + ' (mol dm⁻³)<select id="pConc">' + CONC.map((c, i) => '<option value="' + i + '"' + (i === 1 ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label></div>' +
+      '<label id="pCW">' + tr('Concentration', 'Kepekatan') + ' (mol dm⁻³)<select id="pConc">' + CONC.map((c, i) => '<option value="' + i + '"' + (i === 1 ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></label>' + Predict.toggleHTML() + '</div>' +
       '<svg id="pSvg" viewBox="0 0 360 258" class="vlsvg" role="img" aria-label="test tube and ions"></svg>' +
       '<div class="vlind" id="pInd"></div>' +
       '<div class="vlnote muted" id="pNote"></div>' +
       '<div class="vlread" id="pRead"></div>' +
       '<table class="vltab" id="pLog"></table>' +
       '<div class="actions row"><button class="btn ghost" id="pClean">🧼 ' + tr('New clean tube', 'Tiub bersih baharu') + '</button><button class="btn" id="pMis">🎯 ' + tr('Mystery solution', 'Larutan misteri') + '</button></div>' +
-      '<div id="pQuiz"></div><p class="muted"><small>' + tr('Tip: use a fresh tube for each indicator, just like a real lab.', 'Petua: guna tiub baharu untuk setiap penunjuk, seperti dalam makmal sebenar.') + '</small></p></div>';
+      '<div id="pPred"></div><div id="pQuiz"></div><p class="muted"><small>' + tr('Tip: use a fresh tube for each indicator, just like a real lab.', 'Petua: guna tiub baharu untuk setiap penunjuk, seperti dalam makmal sebenar.') + '</small></p></div>';
     const $ = (s) => host.querySelector(s), svg = $('#pSvg');
     $('#pInd').innerHTML = Object.keys(IND).map((k) => '<button class="chip" data-ind="' + k + '">💧 ' + IND[k].n + '</button>').join('');
     const sol = () => SOL[si], conc = () => CONC[ci], pH = () => sol().ph(sol().conc ? conc() : 1);
@@ -109,11 +109,18 @@
       const dr = $('#pDrop'); if (dr) { if (drop > 0) { drop -= 1; const u = 1 - drop / 24; dr.setAttribute('cy', (10 + u * 100).toFixed(1)); dr.setAttribute('opacity', drop > 0 ? 1 : 0); dr.setAttribute('fill', ind ? colAt(IND[ind].st, 4) : '#8b5cf6'); } }
     }
     (function loop() { if (!alive(host)) return; tick++; animDot(); requestAnimationFrame(loop); })();
+    function predInd(k) {
+      if (!Predict.on() || mission) { $('#pPred').innerHTML = ''; addInd(k); return; }
+      const right = nameAt(IND[k].names, pH()); let pool = Array.from(new Set(IND[k].names.map((x) => x[1]).concat(['merah', 'kuning', 'biru', 'hijau', 'ungu', 'tanpa warna']))).filter((x) => x !== right);
+      const opts = Predict.shuffle(Predict.shuffle(pool).slice(0, 3).concat([right])), spec = { title: tr('What colour will it turn?', 'Apakah warna yang akan terhasil?'), items: [{ q: IND[k].n + ' + ' + sol().n + ' (pH ' + fmt(pH(), 1) + '?)', opts: opts, a: opts.indexOf(right), why: pH() < 7 ? 'pH < 7: larutan berasid.' : pH() > 7 ? 'pH > 7: larutan beralkali.' : 'pH 7: neutral.' }] };
+      spec.items[0].q = tr('Colour of ', 'Warna ') + IND[k].n + tr(' in ', ' dalam ') + sol().n + '?';
+      Predict.ask($('#pPred'), spec, (a) => { addInd(k); if (a) Predict.reveal($('#pPred'), spec, a); });
+    }
     function addInd(k) {
       ind = k; drop = 24; log[k] = nameAt(IND[k].names, pH()); paint();
     }
     host.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-ind]'); if (b) { addInd(b.dataset.ind); return; }
+      const b = e.target.closest('[data-ind]'); if (b) { predInd(b.dataset.ind); return; }
       if (e.target.closest('#pClean')) { ind = null; paint(); return; }
       if (e.target.closest('#pMis')) { startMission(); return; }
       const a = e.target.closest('[data-ans]'); if (a && mission && !answered) answer(a.dataset.ans);
@@ -163,7 +170,7 @@
     newAcid(); newR0();
     host.innerHTML = '<div class="card vl">' +
       '<div class="vlrow"><label>' + tr('Reaction', 'Tindak balas') + '<select id="tSc">' + Object.keys(SCEN).map((k) => '<option value="' + k + '">' + SCEN[k].n + '</option>').join('') + '</select></label>' +
-      '<label>' + tr('Indicator', 'Penunjuk') + '<select id="tInd"><option value="pp">' + IND.pp.n + '</option><option value="mo">' + IND.mo.n + '</option></select></label></div>' +
+      '<label>' + tr('Indicator', 'Penunjuk') + '<select id="tInd"><option value="pp">' + IND.pp.n + '</option><option value="mo">' + IND.mo.n + '</option></select></label>' + Predict.toggleHTML() + '</div><div id="tPred"></div>' +
       '<p class="muted" id="tInfo"></p>' +
       '<svg id="tSvg" viewBox="0 0 360 410" class="vlsvg tall" role="img" aria-label="burette and conical flask"></svg>' +
       '<div class="vlread" id="tRead"></div>' +
@@ -235,7 +242,13 @@
     function info() {
       $('#tInfo').innerHTML = 'Dalam kelalang kon: <b>25.0 mL ' + sc.acid + '</b> (kepekatan tidak diketahui). Dalam buret: <b>NaOH 0.100 mol dm⁻³</b>. Cari kepekatan asid.' + (sc.id === 'eth' ? ' <i>Cuba kedua-dua penunjuk dan perhatikan lengkung pH.</i>' : '');
     }
+    let tPred = 0, tAns = null, tSpec = null;
+    function tPredSpec() {
+      const o = ['tanpa warna → merah jambu', 'merah jambu → tanpa warna', 'merah → kuning', 'kuning → merah'];
+      const a = ind === 'pp' ? 0 : 2; return { title: tr('Predict the end point', 'Ramal takat akhir'), items: [{ q: tr('Which colour change shows the end point in the flask (acid + ', 'Perubahan warna manakah menunjukkan takat akhir dalam kelalang (asid + ') + IND[ind].n + ')?', opts: o, a: a, why: ind === 'pp' ? 'Fenolftalein tanpa warna dalam asid dan merah jambu dalam alkali.' : 'Metil jingga merah dalam asid dan kuning dalam alkali.' }] };
+    }
     function add(dv, anim) {
+      if (Predict.on() && !tPred && Vb() < 0.05 && recs.length === 0 && dv > 0) { stopFlow(); tPred = 1; tSpec = tPredSpec(); Predict.ask($('#tPred'), tSpec, (a) => { tAns = a; }); return; }
       if (r + dv > 50.001) { r = 50; msg = '⚠️ ' + tr('The burette is empty. Press New titration to refill.', 'Buret kosong. Tekan Titrasi baharu untuk mengisi semula.'); stopFlow(); render(); return; }
       r = Math.round((r + dv) * 100) / 100; if (anim) dropT = 14; swirl = 12; msg = ''; render();
     }
@@ -245,13 +258,13 @@
       const f = e.target.closest('[data-f]'); if (f) { stopFlow(); add(+f.dataset.f, +f.dataset.f <= 0.1); return; }
       if (e.target.closest('#tFlow')) { if (flow) { stopFlow(); return; } flow = 1; $('#tFlow').textContent = '⏸ ' + tr('Stop', 'Henti'); timer = setInterval(() => { if (!alive(host)) { stopFlow(); return; } add(0.05, false); if (r >= 50) stopFlow(); }, 100); return; }
       if (e.target.closest('#tNew')) { stopFlow(); newR0(); msg = '🔄 ' + tr('Burette refilled; new flask prepared.', 'Buret diisi semula; kelalang baharu disediakan.'); render(); calcPanel(); return; }
-      if (e.target.closest('#tAcid')) { stopFlow(); newAcid(); newR0(); recs = []; calcDone = false; msg = '🧪 ' + tr('New unknown acid prepared.', 'Asid tidak diketahui baharu disediakan.'); $('#tCalc').innerHTML = ''; render(); return; }
+      if (e.target.closest('#tAcid')) { stopFlow(); tPred = 0; tAns = null; $('#tPred').innerHTML = ''; newAcid(); newR0(); recs = []; calcDone = false; msg = '🧪 ' + tr('New unknown acid prepared.', 'Asid tidak diketahui baharu disediakan.'); $('#tCalc').innerHTML = ''; render(); return; }
       if (e.target.closest('#tRec')) { stopFlow(); record(); return; }
       if (e.target.closest('#tChk')) check();
     });
     function record() {
       const v = Vb(); if (v < 0.2) { msg = tr('Add some NaOH first.', 'Tambah NaOH dahulu.'); render(); return; } if (recs.length >= 4) { msg = tr('You already have 4 titrations. Press New unknown acid to restart.', 'Anda sudah ada 4 titrasi. Tekan Asid tidak diketahui baharu untuk mula semula.'); render(); return; }
-      const d = v - Ve(), a = Math.abs(d); recs.push({ a: r0, b: r });
+      const d = v - Ve(), a = Math.abs(d); recs.push({ a: r0, b: r }); if (tAns) { Predict.reveal($('#tPred'), tSpec, tAns); tAns = null; }
       if (a <= 0.1) msg = '✅ <b>' + tr('Excellent end point!', 'Takat akhir yang tepat!') + '</b> Warna berubah kekal dengan satu titik sahaja.';
       else if (d < -0.1 && sc.id === 'eth' && ind === 'mo') msg = '⚠️ Metil jingga berubah warna terlalu awal untuk asid lemah. Takat akhir sebenar lebih tinggi. Lihat julat penunjuk pada lengkung pH, dan cuba fenolftalein.';
       else if (d < 0) msg = '⚠️ ' + tr('Too little: the end point has not been reached yet. Repeat with more care.', 'Terlalu sedikit: takat akhir belum dicapai. Ulang dengan lebih berhati-hati.');
@@ -269,8 +282,8 @@
         box.innerHTML = '<div class="card vlq ok"><b>✅ ' + tr('Correct!', 'Betul!') + '</b>' + steps(avg) + '<p>Kepekatan sebenar asid ialah <b>' + fmt(Ca, 3) + ' mol dm⁻³</b>. Ralat eksperimen anda: ' + fmt(err, 1) + '%. ' + (err <= 2 ? 'Teknik titrasi anda sangat baik!' : 'Cuba titrasi lebih perlahan pada akhir untuk keputusan yang lebih tepat.') + '</p>' + (xp ? '<p><b>+10 XP</b>' + (bonus ? ' · <b>+5 XP</b> ' + tr('accuracy bonus', 'bonus ketepatan') : '') + '</p>' : '') + '</div>'; render();
       } else $('#tRes').innerHTML = '<p class="vlbad">❌ ' + tr('Not quite. Remember n = MV ÷ 1000, then use the mole ratio from the equation.', 'Belum tepat. Ingat n = MV ÷ 1000, kemudian guna nisbah mol daripada persamaan.') + '</p>' + steps(avg).replace(/<b>.*?<\/b>/, '<b>?</b>');
     }
-    $('#tSc').addEventListener('change', (e) => { stopFlow(); sc = SCEN[e.target.value]; newAcid(); newR0(); recs = []; calcDone = false; msg = ''; $('#tCalc').innerHTML = ''; info(); render(); });
-    $('#tInd').addEventListener('change', (e) => { ind = e.target.value; render(); });
+    $('#tSc').addEventListener('change', (e) => { stopFlow(); tPred = 0; tAns = null; $('#tPred').innerHTML = ''; sc = SCEN[e.target.value]; newAcid(); newR0(); recs = []; calcDone = false; msg = ''; $('#tCalc').innerHTML = ''; info(); render(); });
+    $('#tInd').addEventListener('change', (e) => { ind = e.target.value; tPred = 0; tAns = null; $('#tPred').innerHTML = ''; render(); });
     info(); render();
   }
 
@@ -293,7 +306,7 @@
   function ratelab(host) {
     let rx = 'a', P = { conc: 1, temp: 30, size: 'small', cat: false }, runs = [], anim = null, tsel = 10, msg = '';
     host.innerHTML = '<div class="card vl">' +
-      '<div class="vlrow"><label>' + tr('Experiment', 'Eksperimen') + '<select id="rRx">' + Object.keys(RX).map((k) => '<option value="' + k + '">' + RX[k].n + '</option>').join('') + '</select></label></div>' +
+      '<div class="vlrow"><label>' + tr('Experiment', 'Eksperimen') + '<select id="rRx">' + Object.keys(RX).map((k) => '<option value="' + k + '">' + RX[k].n + '</option>').join('') + '</select></label>' + Predict.toggleHTML() + '</div><div id="rPred"></div>' +
       '<p class="muted" id="rDesc"></p><div class="vlrow" id="rCtl"></div>' +
       '<svg id="rApp" viewBox="0 0 360 190" class="vlsvg" role="img" aria-label="reaction apparatus"></svg>' +
       '<div class="actions row wrap"><button class="btn" id="rRun">▶ ' + tr('Run experiment', 'Jalankan eksperimen') + '</button><button class="btn ghost" id="rClr">🗑 ' + tr('Clear graph', 'Kosongkan graf') + '</button></div>' +
@@ -341,7 +354,23 @@
       const W = { conc: 'Kepekatan lebih tinggi: lebih banyak zarah per unit isi padu, perlanggaran lebih kerap, maka kekerapan perlanggaran berkesan meningkat dan kadar tindak balas lebih tinggi. Isi padu akhir bergantung pada bahan pembatas.', temp: 'Suhu lebih tinggi: zarah bergerak lebih laju dan lebih banyak zarah mempunyai tenaga sama atau melebihi tenaga pengaktifan, maka kekerapan perlanggaran berkesan meningkat. Isi padu akhir tidak berubah.', size: 'Saiz lebih kecil: jumlah luas permukaan terdedah lebih besar, maka lebih banyak zarah boleh berlanggar. Isi padu akhir tidak berubah.', cat: 'Mangkin menyediakan laluan alternatif dengan tenaga pengaktifan lebih rendah, maka lebih banyak perlanggaran adalah berkesan. Mangkin tidak mengubah isi padu akhir.' };
       $('#rWhy').innerHTML = lastDiff ? '<b>💡 ' + LABELS[lastDiff] + '</b><p>' + W[lastDiff] + '</p>' : '<b>' + tr('How to explore', 'Cara meneroka') + '</b><p class="muted">Jalankan satu eksperimen, ubah <b>satu</b> pemboleh ubah sahaja, kemudian jalankan lagi. Bandingkan lengkung dan kadar awal. Selesaikan semua faktor untuk bonus XP!</p>';
     }
+    let asking = false;
     function run() {
+      if (anim || asking) return; const prev = runs[runs.length - 1];
+      if (Predict.on() && prev) {
+        const ks = RX[rx].vars.filter((k) => prev.p[k] !== P[k]);
+        if (ks.length === 1) {
+          const nb = rateModel(rx, P), r1 = nb.k * nb.vmax, r0_ = prev.k * prev.vmax, cmp = (x, y) => Math.abs(x - y) <= 0.01 * Math.max(x, y, 1e-9) ? 1 : x > y ? 0 : 2;
+          const spec = { title: tr('Predict run ', 'Ramal larian ') + 'R' + (+prev.id.slice(1) + 1), items: [
+            { q: tr('Compared with the last run, the curve will be…', 'Berbanding larian terakhir, lengkung akan…'), opts: [tr('steeper at the start', 'lebih curam pada awal'), tr('equally steep', 'sama curam'), tr('less steep at the start', 'kurang curam pada awal')], a: cmp(r1, r0_), why: 'Kecerunan awal = kadar tindak balas awal.' },
+            { q: tr('The final volume of gas will be…', 'Isi padu gas akhir akan…'), opts: [tr('higher', 'lebih tinggi'), tr('the same', 'sama'), tr('lower', 'lebih rendah')], a: cmp(nb.vmax, prev.vmax), why: 'Isi padu akhir bergantung pada kuantiti bahan pembatas, bukan pada kadar tindak balas.' }] };
+          asking = true; Predict.ask($('#rPred'), spec, (a) => { asking = false; doRun(); if (a) setTimeout(() => { if (alive(host)) Predict.reveal($('#rPred'), spec, a); }, 5400); });
+          return;
+        }
+      }
+      $('#rPred').innerHTML = ''; doRun();
+    }
+    function doRun() {
       if (anim) return; const base = rateModel(rx, P), id = 'R' + (runs.length ? +runs[runs.length - 1].id.slice(1) + 1 : 1);
       const r = { id: id, rx: rx, p: Object.assign({}, P), k: base.k, vmax: base.vmax, col: COL[(runs.length ? COL.indexOf(runs[runs.length - 1].col) + 1 : 0) % COL.length] };
       runs.push(r); if (runs.length > 5) runs.shift();
@@ -362,7 +391,7 @@
     ctl(); draw(); table(); why(null);
   }
 
-  window.Sims = Object.assign(window.Sims || {}, { phlab: phlab, titrlab: titrlab, ratelab: ratelab });
+  window.Sims = Object.assign(window.Sims || {}, { phlab: (h) => { phlab(h); Predict.bind(h); }, titrlab: (h) => { titrlab(h); Predict.bind(h); }, ratelab: (h) => { ratelab(h); Predict.bind(h); } });
   window.SimsMeta = {
     phlab: { ico: '🌈', en: 'pH and indicators lab', ms: 'Makmal pH dan penunjuk', den: 'Test acids and alkalis with five indicators, then identify a mystery solution.', dms: 'Uji asid dan alkali dengan lima penunjuk, kemudian kenal pasti larutan misteri.' },
     titrlab: { ico: '⚗️', en: 'Virtual titration', ms: 'Titrasi maya', den: 'Run a real titration drop by drop, record readings and calculate the acid concentration.', dms: 'Lakukan titrasi titis demi titis, rekod bacaan dan kira kepekatan asid.' },

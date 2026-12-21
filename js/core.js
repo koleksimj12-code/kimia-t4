@@ -1,12 +1,50 @@
 // Core logic: storage, mastery, spaced repetition, question checking. No DOM here.
 (function () {
   'use strict';
-  const KEY = 'kimiaT4:v1';
-  const DEF = () => ({ v: 1, lang: 'en', theme: 'auto', openAll: false, xp: 0, streak: { last: null, count: 0, best: 0 }, nodes: {}, cards: {}, ach: {}, exams: {}, days: {}, stats: { answered: 0, correct: 0, sessions: 0, reviews: 0, lab: 0 }, last: null, name: '', wg: 0, chal: { best: 0, plays: 0 }, cb: {}, ex: { done: {}, q: {} }, fc: { plays: 0, best: {}, xd: { d: '', n: 0 }, dir: 'fwd', deck: 'terms' } });
-  let S;
-  try { const raw = localStorage.getItem(KEY); S = raw ? Object.assign(DEF(), JSON.parse(raw)) : DEF(); } catch (e) { S = DEF(); }
+  // ---- storage: profiles, safe loading, rolling copies, schema migrations ----
+  // Progress lives in this browser's localStorage. The default profile keeps the original key, so nothing from older versions is ever moved or lost.
+  const REG = 'kimiaT4:profiles', BASE = 'kimiaT4:v1', SV = 1; // SV = schema version of the progress object (not the app version)
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  function loadReg() {
+    try { const r = JSON.parse(lsGet(REG)); if (r && Array.isArray(r.l) && r.l.length && r.l.every((p) => p && p.id && p.k)) return r; } catch (e) { /* use default */ }
+    return { a: 'p0', l: [{ id: 'p0', k: BASE, n: '', av: '', c: Date.now() }] };
+  }
+  const REGO = loadReg(); if (!REGO.l.some((p) => p.id === REGO.a)) REGO.a = REGO.l[0].id;
+  const regSave = () => lsSet(REG, JSON.stringify(REGO));
+  const prof = () => REGO.l.find((p) => p.id === REGO.a);
+  const KEY = prof().k;
+  const DEF = () => ({ v: 1, lang: 'en', theme: 'auto', openAll: false, xp: 0, streak: { last: null, count: 0, best: 0 }, nodes: {}, cards: {}, ach: {}, exams: {}, days: {}, stats: { answered: 0, correct: 0, sessions: 0, reviews: 0, lab: 0 }, last: null, name: '', avatar: '', school: '', target: '', bk: 0, srs: {}, wg: 0, chal: { best: 0, plays: 0 }, cb: {}, ex: { done: {}, q: {} }, fc: { plays: 0, best: {}, xd: { d: '', n: 0 }, dir: 'fwd', deck: 'terms' } });
+  const MIG = [ // MIG[n] upgrades progress data from schema n to n+1. Only ever ADD or convert; never delete a student's data.
+    (s) => { s.srs = s.srs || {}; s.avatar = s.avatar || ''; s.school = s.school || ''; s.target = s.target || ''; s.bk = s.bk || 0; }
+  ];
+  const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
+  const parseOk = (raw) => { if (!raw) return null; try { const o = JSON.parse(raw); return isObj(o) ? o : null; } catch (e) { return null; } };
+  function deepDef(t, d) { Object.keys(d).forEach((k) => { if (t[k] === undefined || t[k] === null) t[k] = d[k]; else if (isObj(d[k]) && isObj(t[k])) deepDef(t[k], d[k]); }); return t; }
+  function normalise(o) { const from = +o.sv || 0; for (let i = from; i < MIG.length; i++) { try { MIG[i](o); } catch (e) { /* keep going */ } } deepDef(o, DEF()); o.sv = SV; return o; }
+  const upgraded = { from: null, to: null };
+  let S, recovered = null;
+  (function load() {
+    const raw = lsGet(KEY); let o = parseOk(raw);
+    if (raw && !o) { if (!lsGet(KEY + ':corrupt')) lsSet(KEY + ':corrupt', raw); } // never overwrite the evidence; recovery below
+    if (!o) { const alt = [[KEY + ':b', 'copy'], [KEY + ':snap', 'update']]; for (let i = 0; i < alt.length && !o; i++) { o = parseOk(lsGet(alt[i][0])); if (o) recovered = alt[i][1]; } }
+    S = normalise(o || {});
+    const appv = window.APP_VERSION || '', lastv = lsGet('kimiaT4:appv');
+    if (lastv !== appv) { if (lastv && raw && o) lsSet(KEY + ':snap', raw); upgraded.from = lastv; upgraded.to = appv; lsSet('kimiaT4:appv', appv); }
+    if (!lsGet(REG)) regSave();
+    if (S.name && prof().n !== S.name) { prof().n = S.name; regSave(); }
+    if (S.avatar && prof().av !== S.avatar) { prof().av = S.avatar; regSave(); }
+  })();
+  let persisted = null, lastMirror = 0;
+  try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persisted().then((p) => (p ? true : navigator.storage.persist())).then((p) => { persisted = !!p; }).catch(() => {}); } } catch (e) { /* ignore */ }
   const hooks = [];
-  const save = () => { S.u = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: progress lasts for this visit only */ } hooks.forEach((f) => { try { f(); } catch (e) { /* ignore */ } }); };
+  const save = () => {
+    S.u = Date.now(); S.sv = SV; const txt = JSON.stringify(S);
+    if (Date.now() - lastMirror > 600000) { const prev = lsGet(KEY); if (prev && parseOk(prev)) { lsSet(KEY + ':b', prev); lastMirror = Date.now(); } }
+    lsSet(KEY, txt); // private mode: progress then lasts for this visit only
+    const pr = prof(); if (pr && (pr.n !== (S.name || '') || pr.av !== (S.avatar || ''))) { pr.n = S.name || ''; pr.av = S.avatar || ''; regSave(); }
+    hooks.forEach((f) => { try { f(); } catch (e) { /* ignore */ } });
+  };
   const onSave = (fn) => hooks.push(fn);
   const dayKey = (d) => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const DAY = 86400000;
@@ -156,8 +194,9 @@
   // ---- backup ----
 
   // Merge progress from another copy (cloud or file). Never loses progress: takes the better value for everything.
-  function merge(r) {
+  function mergeInto(S, r) {
     if (!r || typeof r !== 'object') return false;
+    S.srs = S.srs || {};
     const n0 = (x) => (typeof x === 'number' && isFinite(x) ? x : 0);
     S.xp = Math.max(S.xp, n0(r.xp));
     const rs = r.streak || {};
@@ -177,13 +216,49 @@
     if (!S.name && r.name) S.name = r.name; if (!S.wg && r.wg) S.wg = r.wg; if (r.wgHit) S.wgHit = true;
     if (r.chal) { S.chal = S.chal || { best: 0, plays: 0 }; S.chal.best = Math.max(S.chal.best || 0, n0(r.chal.best)); S.chal.plays = Math.max(S.chal.plays || 0, n0(r.chal.plays)); }
     if (r.fc && typeof r.fc === 'object') { const a = (S.fc = S.fc || {}); a.plays = Math.max(a.plays || 0, n0(r.fc.plays)); a.best = a.best || {}; Object.keys(r.fc.best || {}).forEach((k) => { const v = n0(r.fc.best[k]); if (v > 0 && (!a.best[k] || v < a.best[k])) a.best[k] = v; }); }
-    if (r.ex && typeof r.ex === 'object') { const a = (S.ex = S.ex || {}); a.done = Object.assign({}, r.ex.done || {}, a.done || {}); a.q = Object.assign({}, r.ex.q || {}, a.q || {}); }
+    if (r.ex && typeof r.ex === 'object') { const a = (S.ex = S.ex || {}); a.done = Object.assign({}, r.ex.done || {}, a.done || {}); a.q = Object.assign({}, r.ex.q || {}, a.q || {}); Object.keys(r.ex.q || {}).forEach((k) => { if (k.indexOf('sq:') === 0) a.q[k] = Math.max(n0(a.q[k]), n0(r.ex.q[k])); }); }
     Object.keys(r.cb || {}).forEach((id) => { S.cb = S.cb || {}; S.cb[id] = Object.assign({}, r.cb[id], S.cb[id] || {}); });
-    save(); return true;
+    Object.keys(r.srs || {}).forEach((id) => { const a = S.srs[id], b = r.srs[id]; if (b && typeof b === 'object' && (!a || n0(b.s) > n0(a.s))) S.srs[id] = b; });
+    ['avatar', 'school', 'target'].forEach((k) => { if (!S[k] && r[k]) S[k] = r[k]; }); S.bk = Math.max(n0(S.bk), n0(r.bk));
+    return true;
   }
+  const merge = (r) => { const ok = mergeInto(S, r); if (ok) save(); return ok; };
   const exportData = () => JSON.stringify(S);
-  function importData(txt) { try { const o = JSON.parse(txt); if (!o || o.v !== 1 || typeof o.xp !== 'number') return false; S = Object.assign(DEF(), o); save(); return true; } catch (e) { return false; } }
-  const reset = () => { S = DEF(); save(); };
+  const stored = (p) => (p.id === REGO.a ? S : normalise(parseOk(lsGet(p.k)) || {}));
+  const markBackup = () => { S.bk = Date.now(); save(); };
+  function exportAll() { return JSON.stringify({ kimiaBundle: 1, app: window.APP_VERSION || '', at: Date.now(), profiles: REGO.l.map((p) => ({ id: p.id, n: p.n, av: p.av, data: stored(p) })) }); }
+  function importData(txt) {
+    let o; try { o = JSON.parse(txt); } catch (e) { return false; }
+    if (!isObj(o)) return false;
+    if (o.kimiaBundle && Array.isArray(o.profiles)) {
+      let n = 0;
+      o.profiles.forEach((e) => {
+        if (!e || !isObj(e.data) || typeof e.data.xp !== 'number') return; const d = normalise(e.data), ex = REGO.l.find((p) => p.id === e.id);
+        if (ex && ex.id === REGO.a) { mergeInto(S, d); n++; }
+        else if (ex) { const cur = normalise(parseOk(lsGet(ex.k)) || {}); mergeInto(cur, d); lsSet(ex.k, JSON.stringify(cur)); n++; }
+        else { const id = (e.id && /^[\w-]{1,24}$/.test(e.id)) ? e.id : 'p' + Date.now().toString(36) + n, k = BASE + ':' + id; REGO.l.push({ id, k, n: e.n || d.name || '', av: e.av || d.avatar || '', c: Date.now() }); lsSet(k, JSON.stringify(d)); n++; }
+      });
+      if (!n) return false; regSave(); save(); return true;
+    }
+    if (typeof o.xp !== 'number' || (o.v !== undefined && o.v !== 1)) return false;
+    return merge(normalise(o)); // restoring MERGES: it can only add or raise progress, never lower it
+  }
+  function reset() { const keep = { name: S.name, avatar: S.avatar, school: S.school, target: S.target, lang: S.lang, theme: S.theme }; lsSet(KEY + ':snap', JSON.stringify(S)); S = normalise(Object.assign({}, keep)); save(); }
+  // ---- profiles (several students can share one device) ----
+  const profiles = {
+    list: () => REGO.l.map((p) => ({ id: p.id, n: p.n, av: p.av, active: p.id === REGO.a })),
+    get active() { return REGO.a; },
+    create(n, av) { const id = 'p' + Date.now().toString(36), k = BASE + ':' + id; REGO.l.push({ id, k, n: n || '', av: av || '', c: Date.now() }); regSave(); const d = normalise({}); d.name = n || ''; d.avatar = av || ''; lsSet(k, JSON.stringify(d)); return id; },
+    switchTo(id) { if (!REGO.l.some((p) => p.id === id) || id === REGO.a) return false; save(); REGO.a = id; regSave(); location.hash = '#/'; location.reload(); return true; },
+    remove(id) { if (REGO.l.length < 2) return false; const p = REGO.l.find((x) => x.id === id); if (!p) return false; const wasActive = id === REGO.a; [p.k, p.k + ':b', p.k + ':snap', p.k + ':corrupt'].forEach((k) => lsSet(k, null)); REGO.l = REGO.l.filter((x) => x.id !== id); if (wasActive) REGO.a = REGO.l[0].id; regSave(); if (wasActive) { location.hash = '#/'; location.reload(); } return true; },
+    set(n, av, extra) { S.name = (n || '').trim().slice(0, 30); S.avatar = av || S.avatar || ''; if (extra) { if (extra.school !== undefined) S.school = String(extra.school).trim().slice(0, 40); if (extra.target !== undefined) S.target = extra.target; } save(); }
+  };
+  // ---- recovery copies ----
+  function recovery() {
+    const out = []; [[KEY + ':snap', 'update'], [KEY + ':b', 'copy'], [KEY + ':corrupt', 'corrupt']].forEach(([k, kind]) => { const o = parseOk(lsGet(k)); if (o && typeof o.xp === 'number') out.push({ k, kind, xp: o.xp, at: o.u || 0, streak: (o.streak && o.streak.best) || 0 }); });
+    return out;
+  }
+  function recover(k) { const o = parseOk(lsGet(k)); if (!o || !k.startsWith(KEY + ':')) return false; return merge(normalise(o)); }
 
-  window.Core = { get S() { return S; }, save, dayKey, chapters, nodeMap, qMap, nodeState, nodeUnlocked, chapterProgress, levelOf, levelFloor, addXP, currentStreak, todayCount, recordAnswer, dueIds, shuffle, pickQuestions, examQuestions, reviewQuestions, check, parseNum, norm, finishNodeSession, finishReview, finishExam, ACH, labUsed, checkAch, exportData, importData, reset, touchStreak, merge, onSave };
+  window.Core = { get S() { return S; }, save, dayKey, chapters, nodeMap, qMap, nodeState, nodeUnlocked, chapterProgress, levelOf, levelFloor, addXP, currentStreak, todayCount, recordAnswer, dueIds, shuffle, pickQuestions, examQuestions, reviewQuestions, check, parseNum, norm, finishNodeSession, finishReview, finishExam, ACH, labUsed, checkAch, exportData, exportAll, importData, reset, touchStreak, merge, onSave, profiles, recovery, recover, markBackup, SV, upgraded, get recovered() { return recovered; }, get persisted() { return persisted; }, storageOk: () => lsSet('kimiaT4:t', '1') && lsSet('kimiaT4:t', null) };
 })();

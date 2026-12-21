@@ -10,7 +10,8 @@
       flash: 'Flashcards', flashD: 'Flip the card, then mark whether you knew it.', match: 'Matching game', matchD: 'Pair every item with its partner against the clock.',
       cards: 'cards', show: 'Show answer', got: 'Got it', again: 'Again', left: 'left', done: 'Deck finished!', known: 'Known first time', total: 'Cards', xp: 'XP', retry: 'Study again', back: 'Back',
       tapFlip: 'Tap the card to flip it', time: 'Time', mistakes: 'Mistakes', round: 'Round', pairs: 'pairs', next: 'Next round', best: 'Best time', newBest: 'New best time!', stars: 'Rating',
-      matchHint: 'Pick one item on the left, then its partner on the right.', matched: 'Matched', hubHome: 'Flashcards & matching', sessions: 'Sessions played', capNote: 'XP is limited to the first 5 rounds each day.', noDeck: 'This deck has no cards yet.'
+      matchHint: 'Pick one item on the left, then its partner on the right.', matched: 'Matched', hubHome: 'Flashcards & matching', sessions: 'Sessions played', capNote: 'XP is limited to the first 5 rounds each day.', noDeck: 'This deck has no cards yet.',
+      srs: 'Smart review', srsD: 'Cards come back just before you forget them. Do a few minutes every day.', srsDue: 'due now', srsNew: 'new today', srsKnown: 'cards well known', srsStart: 'Start smart review', srsNone: 'Nothing due right now. Come back later or learn new cards.', srsAgain: 'Again', srsGood: 'Good', srsEasy: 'Easy', srsDone: 'Smart review finished!', srsNext: 'Next reviews', srsTomorrow: 'tomorrow', srsLeft: 'left', srsXpCap: 'Smart review XP is limited to 30 per day.', srsReviewed: 'Reviewed', srsLapsed: 'Needed again', srsNote: 'Again: see it again soon. Good: longer gap. Easy: much longer gap.'
     },
     ms: {
       title: 'Kad imbasan & padanan', desc: 'Ulang kaji pantas: istilah dan takrifan, simbol dan nama.', deck: 'Dek', dir: 'Arah',
@@ -19,7 +20,8 @@
       flash: 'Kad imbasan', flashD: 'Balikkan kad, kemudian tanda sama ada anda tahu.', match: 'Permainan padanan', matchD: 'Padankan setiap item dengan pasangannya melawan masa.',
       cards: 'kad', show: 'Tunjuk jawapan', got: 'Tahu', again: 'Ulang', left: 'berbaki', done: 'Dek selesai!', known: 'Tahu kali pertama', total: 'Kad', xp: 'XP', retry: 'Belajar semula', back: 'Kembali',
       tapFlip: 'Ketik kad untuk membaliknya', time: 'Masa', mistakes: 'Kesilapan', round: 'Pusingan', pairs: 'pasangan', next: 'Pusingan seterusnya', best: 'Masa terbaik', newBest: 'Masa terbaik baharu!', stars: 'Penilaian',
-      matchHint: 'Pilih satu item di kiri, kemudian pasangannya di kanan.', matched: 'Dipadankan', hubHome: 'Kad imbasan & padanan', sessions: 'Sesi dimainkan', capNote: 'XP dihadkan kepada 5 pusingan pertama setiap hari.', noDeck: 'Dek ini belum ada kad.'
+      matchHint: 'Pilih satu item di kiri, kemudian pasangannya di kanan.', matched: 'Dipadankan', hubHome: 'Kad imbasan & padanan', sessions: 'Sesi dimainkan', capNote: 'XP dihadkan kepada 5 pusingan pertama setiap hari.', noDeck: 'Dek ini belum ada kad.',
+      srs: 'Ulang kaji pintar', srsD: 'Kad muncul semula sebelum anda lupa. Buat beberapa minit setiap hari.', srsDue: 'perlu diulang', srsNew: 'baharu hari ini', srsKnown: 'kad sudah dikuasai', srsStart: 'Mula ulang kaji pintar', srsNone: 'Tiada yang perlu diulang sekarang. Kembali nanti atau belajar kad baharu.', srsAgain: 'Ulang', srsGood: 'Baik', srsEasy: 'Mudah', srsDone: 'Ulang kaji pintar selesai!', srsNext: 'Ulang kaji seterusnya', srsTomorrow: 'esok', srsLeft: 'berbaki', srsXpCap: 'XP ulang kaji pintar dihadkan kepada 30 sehari.', srsReviewed: 'Disemak', srsLapsed: 'Perlu diulang', srsNote: 'Ulang: lihat semula tidak lama lagi. Baik: jarak lebih lama. Mudah: jarak jauh lebih lama.'
     }
   };
   const K = () => window.UIKit, C = () => window.Core, S = () => K().S();
@@ -45,9 +47,11 @@
     ['Na' + sub(2) + 'CO' + sub(3), 'Natrium karbonat'], ['CaCO' + sub(3), 'Kalsium karbonat'], ['CuSO' + sub(4), 'Kuprum(II) sulfat'], ['AgNO' + sub(3), 'Argentum nitrat'], ['Pb(NO' + sub(3) + ')' + sub(2), 'Plumbum(II) nitrat'],
     ['KMnO' + sub(4), 'Kalium manganat(VII)'], ['MgO', 'Magnesium oksida'], ['ZnO', 'Zink oksida'], ['Al' + sub(2) + 'O' + sub(3), 'Aluminium oksida'], ['Fe' + sub(2) + 'O' + sub(3), 'Ferum(III) oksida']];
 
+  const plain = (x) => String(x).replace(/<[^>]*>/g, '');
+  const hash = (str) => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   function termsOf(ch) {
     const x = (window.KIMIA.extra || {})[ch.id]; const t = x && x.sheet && x.sheet.terms ? x.sheet.terms : [];
-    return t.map((p, i) => ({ id: ch.id + ':' + i, f: p[0], b: p[1], term: true }));
+    return t.map((p) => ({ id: 'tm:' + hash(plain(p[0]) + '|' + plain(p[1]).slice(0, 24)), f: p[0], b: p[1], term: true }));
   }
   function deckList() {
     const out = [{ id: 'terms', name: r('dAll'), icon: '📘' }];
@@ -57,8 +61,8 @@
   }
   function items(id) {
     if (id === 'sym') return EL.map((e) => ({ id: 'sym:' + e[0], f: e[0], b: e[1], h: 'No. proton ' + e[2], sym: true }));
-    if (id === 'ion') return ION.map((e, i) => ({ id: 'ion:' + i, f: e[0], b: e[1], sym: true }));
-    if (id === 'cmp') return CMP.map((e, i) => ({ id: 'cmp:' + i, f: e[0], b: e[1], sym: true }));
+    if (id === 'ion') return ION.map((e) => ({ id: 'ion:' + plain(e[0]), f: e[0], b: e[1], sym: true }));
+    if (id === 'cmp') return CMP.map((e) => ({ id: 'cmp:' + plain(e[0]), f: e[0], b: e[1], sym: true }));
     if (id === 'terms') { let a = []; C().chapters.forEach((ch) => { a = a.concat(termsOf(ch)); }); return a; }
     if (id.indexOf('t:') === 0) { const ch = C().chapters.find((c) => c.id === id.slice(2)); return ch ? termsOf(ch) : []; }
     return [];
@@ -91,7 +95,7 @@
     stop(); K().setNav('lab'); const f = fc(); if (!validDeck(f.deck)) f.deck = 'terms';
     const n = items(f.deck).length, dl = dirLabels(f.deck);
     const opts = deckList().map((d) => '<option value="' + d.id + '"' + (d.id === f.deck ? ' selected' : '') + '>' + d.icon + ' ' + esc(d.name) + '</option>').join('');
-    K().view().innerHTML = K().topbar(r('title'), '#/') + '<div class="pad"><div class="card"><p class="muted">' + r('desc') + '</p>' +
+    K().view().innerHTML = K().topbar(r('title'), '#/') + '<div class="pad">' + srsCard() + '<div class="card"><p class="muted">' + r('desc') + '</p>' +
       '<label class="fld"><b>' + r('deck') + '</b><select id="fdeck">' + opts + '</select></label>' +
       '<div class="between fdir"><b>' + r('dir') + '</b><div class="seg" role="group" aria-label="' + esc(r('dir')) + '"><button data-c="dir" data-v="fwd" class="' + (f.dir === 'fwd' ? 'on' : '') + '">' + dl[0] + '</button><button data-c="dir" data-v="rev" class="' + (f.dir === 'rev' ? 'on' : '') + '">' + dl[1] + '</button></div></div>' +
       '<p class="muted"><small id="fcount">' + n + ' ' + r('cards') + ' · ' + r('sessions') + ': ' + f.plays + '</small></p></div>' +
@@ -99,7 +103,7 @@
         '<a class="card cta" id="mgo" href="#/match/' + encodeURIComponent(f.deck) + '"><div class="ctaic" style="--ac:#7b4fd0">🧩</div><div class="grow"><b>' + r('match') + '</b><small>' + r('matchD') + '</small></div></a>' : '<div class="card"><p>' + r('noDeck') + '</p></div>') + '</div>';
   }
   function homeCard() {
-    return '<a class="card cta" href="#/cards"><div class="ctaic" style="--ac:#7b4fd0">🗂️</div><div class="grow"><b>' + r('title') + '</b><small>' + r('desc') + '</small></div></a>';
+    const d = dueCount(); return '<a class="card cta" href="#/cards"><div class="ctaic" style="--ac:#7b4fd0">🗂️</div><div class="grow"><b>' + r('title') + '</b><small>' + (d ? '🧠 ' + d + ' ' + r('srsDue') + ' · ' : '') + r('desc') + '</small></div></a>';
   }
 
   // ---------- flashcards ----------
@@ -172,12 +176,82 @@
     st = { kind: 'matchend', id: s.id, pool: s.pool, round: s.round, over: true };
   }
 
+
+  // ---------- smart review (spaced repetition for symbols, ions, compounds and key terms) ----------
+  const INT = [0, 1, 2, 4, 8, 16, 32, 64], MAXB = 7, SESSION = 20, NEWCAP = 10, XPCAP = 30, DAYMS = 86400000;
+  const srsStore = () => { const s = S(); s.srs = s.srs || {}; return s.srs; };
+  function srsAll() { // every card, once (the "all key terms" deck already contains each chapter's terms)
+    const seen = {}, out = []; ['sym', 'ion', 'cmp', 'terms'].forEach((d) => { items(d).forEach((it) => { if (!seen[it.id]) { seen[it.id] = 1; out.push(Object.assign({ deck: d }, it)); } }); }); return out;
+  }
+  function newToday() { const f = fc(); f.nd = f.nd && f.nd.d === C().dayKey(new Date()) ? f.nd : { d: C().dayKey(new Date()), n: 0 }; return f.nd; }
+  function srsInfo() {
+    const store = srsStore(), now = Date.now(), all = srsAll(); let due = [], fresh = [], known = 0;
+    all.forEach((it) => { const e = store[it.id]; if (!e) fresh.push(it); else { if (e.d <= now) due.push(it); if (e.b >= 4) known++; } });
+    due.sort((a, b) => store[a.id].d - store[b.id].d);
+    const newLeft = Math.max(0, NEWCAP - newToday().n);
+    return { due, fresh, newLeft, known, total: all.length };
+  }
+  const dueCount = () => { try { return srsInfo().due.length; } catch (e) { return 0; } };
+  function srsStart() {
+    stop(); K().setNav('lab'); const inf = srsInfo(), store = srsStore();
+    const queue = inf.due.slice(0, SESSION); const room = SESSION - queue.length;
+    if (room > 0 && inf.newLeft > 0) queue.push.apply(queue, shuffle(inf.fresh).slice(0, Math.min(room, inf.newLeft)));
+    if (!queue.length) return srsEmpty(inf);
+    st = { kind: 'srs', q: queue.slice(), total: queue.length, flipped: false, lapsed: {}, done: 0, good: 0, again: 0, xp: 0 };
+    srsDraw();
+  }
+  function srsEmpty(inf) {
+    K().view().innerHTML = K().topbar(r('srs'), '#/cards') + '<div class="pad"><div class="card center"><div class="big">🧠</div><h2>' + r('srsNone') + '</h2>' + srsForecast() + '<a class="btn wide" href="#/cards">' + r('back') + '</a></div></div>'; void inf;
+  }
+  function srsForecast() {
+    const store = srsStore(), now = Date.now(), buckets = [0, 0, 0]; Object.keys(store).forEach((id) => { const d = store[id].d; if (d <= now) return; const days = Math.ceil((d - now) / DAYMS); if (days <= 1) buckets[0]++; else if (days <= 3) buckets[1]++; else buckets[2]++; });
+    if (!buckets[0] && !buckets[1] && !buckets[2]) return '';
+    return '<p class="muted"><small>' + r('srsNext') + ': ' + r('srsTomorrow') + ' ' + buckets[0] + ' · 2–3 d ' + buckets[1] + ' · 4+ d ' + buckets[2] + '</small></p>';
+  }
+  function srsDir(it) { const e = srsStore()[it.id]; return e && e.b % 2 === 1 ? 'rev' : 'fwd'; }
+  function srsDraw() {
+    const s = st, it = s.q[0], dir = srsDir(it), fa = faces(it, dir), sym = !!it.sym, left = s.q.length, cls = 'fcard' + (sym ? ' sym' : '') + (s.flipped ? ' flip' : ''), e = srsStore()[it.id];
+    K().view().innerHTML = K().topbar(r('srs'), '#/cards') + '<div class="pad fcwrap"><div class="between cmeta"><span>🧠 ' + left + ' ' + r('srsLeft') + '</span><span>' + (e ? '📦 ' + e.b : '✨ new') + '</span></div>' +
+      '<div class="bar"><i style="width:' + Math.round(100 * s.done / s.total) + '%"></i></div>' +
+      '<button class="' + cls + '" data-k="flip" aria-live="polite" aria-label="' + esc(r('tapFlip')) + '"><span class="fq"' + (sym ? '' : ' lang="ms"') + '>' + rich(fa.q) + '</span>' +
+      (s.flipped ? '<span class="fdiv"></span><span class="fa" lang="ms">' + rich(fa.a) + (fa.h ? '<small class="fh">' + esc(fa.h) + '</small>' : '') + '</span>' : '<span class="ftap">' + r('tapFlip') + '</span>') + '</button>' +
+      (s.flipped ? '<div class="actions row fbtns srsb"><button class="btn ghost" data-k="sg" data-g="again">↻ ' + r('srsAgain') + '</button><button class="btn" data-k="sg" data-g="good">✓ ' + r('srsGood') + '</button><button class="btn ghost" data-k="sg" data-g="easy">⚡ ' + r('srsEasy') + '</button></div><p class="muted center"><small>' + r('srsNote') + '</small></p>' : '<button class="btn wide" data-k="flip">' + r('show') + '</button>') + '</div>';
+    const g = K().view().querySelector(s.flipped ? '[data-g="good"]' : '.btn.wide'); if (g) g.focus({ preventScroll: true });
+  }
+  function srsGrade(g) {
+    const s = st; if (!s || s.kind !== 'srs') return; const it = s.q.shift(), store = srsStore(), now = Date.now();
+    let e = store[it.id]; const wasNew = !e; if (!e) { e = store[it.id] = { b: 0, d: now, s: 0, r: 0, l: 0, t: 0 }; newToday().n++; }
+    e.s++; e.t = now;
+    if (g === 'again') { e.b = Math.max(0, e.b - 2); e.d = now + 10 * 60000; e.l++; s.lapsed[it.id] = 1; s.again++; s.q.push(it); }
+    else {
+      e.r++; if (s.lapsed[it.id]) { e.b = Math.max(1, Math.min(e.b, 1)); } else e.b = Math.min(MAXB, e.b + (g === 'easy' ? 2 : 1) + (wasNew && g === 'easy' ? 0 : 0));
+      e.d = now + INT[e.b] * DAYMS; s.done++; if (!s.lapsed[it.id]) s.good++;
+    }
+    s.flipped = false; C().save();
+    if (!s.q.length) return srsEnd(); srsDraw();
+  }
+  function srsEnd() {
+    const s = st, f = fc(); f.sx = f.sx && f.sx.d === C().dayKey(new Date()) ? f.sx : { d: C().dayKey(new Date()), n: 0 };
+    const earn = Math.max(0, Math.min(s.good, XPCAP - f.sx.n)); f.sx.n += earn; if (earn) C().addXP(earn); f.plays++; C().touchStreak(); C().save();
+    const inf = srsInfo();
+    K().view().innerHTML = K().topbar(r('srs'), '#/cards') + '<div class="pad"><div class="card center"><div class="big">🎉</div><h2>' + r('srsDone') + '</h2><div class="stats3"><div><b>' + s.total + '</b><small>' + r('srsReviewed') + '</small></div><div><b>' + s.again + '</b><small>' + r('srsLapsed') + '</small></div><div><b>+' + earn + '</b><small>' + r('xp') + '</small></div></div>' +
+      '<p class="muted"><small>' + inf.known + ' / ' + inf.total + ' ' + r('srsKnown') + '</small></p>' + srsForecast() + (earn < s.good ? '<p class="muted"><small>' + r('srsXpCap') + '</small></p>' : '') +
+      (inf.due.length || inf.newLeft ? '<a class="btn wide" href="#/srs">🧠 ' + r('srsStart') + '</a>' : '') + '<a class="btn ghost wide" href="#/cards">' + r('back') + '</a></div></div>';
+    stopKeep(); st = null;
+  }
+  function srsCard() {
+    const inf = srsInfo(), pct = inf.total ? Math.round(100 * inf.known / inf.total) : 0, go = inf.due.length || inf.newLeft;
+    return '<a class="card cta srscta" href="#/srs"><div class="ctaic" style="--ac:#d0457b">🧠</div><div class="grow"><b>' + r('srs') + '</b><small>' + r('srsD') + '</small><span class="srsmeta"><b>' + inf.due.length + '</b> ' + r('srsDue') + ' · <b>' + Math.min(inf.newLeft, inf.fresh.length) + '</b> ' + r('srsNew') + '</span><div class="bar"><i style="width:' + pct + '%"></i></div><small>' + inf.known + ' / ' + inf.total + ' ' + r('srsKnown') + '</small><span class="go">' + (go ? r('srsStart') : '✓') + ' ›</span></div></a>';
+  }
+
   // ---------- events ----------
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-k],[data-c]'); if (!b) return;
     if (b.dataset.c === 'dir') { fc().dir = b.dataset.v; C().save(); return hub(); }
     const k = b.dataset.k;
     if (k === 'flip' && st && st.kind === 'flash') { st.flipped = !st.flipped; flashDraw(); }
+    else if (k === 'flip' && st && st.kind === 'srs') { st.flipped = !st.flipped; srsDraw(); }
+    else if (k === 'sg') srsGrade(b.dataset.g);
     else if (k === 'got') flashMark(true); else if (k === 'again') flashMark(false);
     else if (k === 'restart') flashStart(b.dataset.id);
     else if (k === 'mt') matchTap(b.dataset.side, +b.dataset.i);
@@ -187,5 +261,5 @@
     if (e.target && e.target.id === 'fdeck') { const f = fc(); f.deck = e.target.value; C().save(); hub(); }
   });
 
-  window.Cards = { hub, homeCard, flash: flashStart, match: (id) => matchStart(id), strings: R, items, deckList, stop };
+  window.Cards = { srs: srsStart, dueCount, srsInfo, hub, homeCard, flash: flashStart, match: (id) => matchStart(id), strings: R, items, deckList, stop };
 })();

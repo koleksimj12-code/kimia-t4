@@ -67,12 +67,12 @@
     setNav('home'); accent(null); const s = S(), lv = C.levelOf(s.xp), lo = C.levelFloor(lv), hi = C.levelFloor(lv + 1);
     const due = C.dueIds().length, today = C.todayCount();
     const cont = s.last && C.nodeMap[s.last] ? s.last : C.chapters[0].nodes[0].id, cm = C.nodeMap[cont];
-    view().innerHTML = '<header class="top home"><div class="logo">' + ART[2] + '</div><div class="grow"><h1>' + t('appName') + '</h1><p class="sub">' + t('tagline') + '</p></div><button class="chip sm" data-act="lang">' + (s.lang === 'en' ? 'MS' : 'EN') + '</button></header>' +
+    view().innerHTML = '<header class="top home"><div class="logo">' + ART[2] + '</div><div class="grow"><h1>' + t('appName') + '</h1><p class="sub">' + t('tagline') + '</p></div><button class="chip sm" data-act="lang">' + (s.lang === 'en' ? 'MS' : 'EN') + '</button></header>' + Profile.homeBar() +
       '<section class="card hero"><div class="heroart">' + ART[2] + '</div><div class="row"><div class="lvl"><small>' + t('level') + '</small><b>' + lv + '</b></div><div class="grow"><div class="between"><span>' + s.xp + ' XP</span><span>' + (hi - s.xp) + ' → ' + (lv + 1) + '</span></div>' + bar(100 * (s.xp - lo) / (hi - lo), 'light') + '</div></div>' +
       '<div class="stats3"><div><b>🔥 ' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>🎯 ' + Math.min(today, GOAL) + '/' + GOAL + '</b><small>' + t('dailyGoal') + '</small></div><div><b>🧠 ' + Object.keys(s.cards).length + '</b><small>' + t('cardsLearned') + '</small></div></div>' + bar(100 * today / GOAL, 'light') + '</section>' +
       '<a class="card cta go1" style="' + chs(cm.ch) + '" href="#/node/' + cont + '"><div class="ctaic">' + ico(cm.ch) + '</div><div class="grow"><small>' + (s.last ? t('pickUp') : t('noProgress')) + '</small><b>' + rich(cm.node.title) + '</b><span class="go">' + t('continue') + ' ›</span></div></a>' +
       (due ? '<a class="card cta review" href="#/review"><div class="ctaic">🧠</div><div class="grow"><small>' + t('reviewDue') + '</small><b>' + due + ' ' + t('questions') + '</b><span class="go">' + t('reviewStart') + ' ›</span></div></a>' : '') +
-      Rewards.homeCards() + Cards.homeCard() + Explain.homeCard() + '<h2>' + t('chapters') + '</h2><div class="chapters">' + C.chapters.map((ch) => { const p = C.chapterProgress(ch); return '<a class="card ch" style="' + chs(ch) + '" href="#/ch/' + ch.id + '"><div class="chno">' + ico(ch) + '</div><div class="grow"><small class="bno">' + t('chapter') + ' ' + ch.no + '</small><b>' + esc(ch.title) + '</b><p>' + esc(ch.blurb) + '</p>' + bar(p.pct, 'ac') + '<small>' + p.done + '/' + p.total + ' ' + t('nodeDone') + '</small></div></a>'; }).join('') + '</div>';
+      Rewards.homeCards() + Cards.homeCard() + Explain.homeCard() + Struct.homeCard() + '<h2>' + t('chapters') + '</h2><div class="chapters">' + C.chapters.map((ch) => { const p = C.chapterProgress(ch); return '<a class="card ch" style="' + chs(ch) + '" href="#/ch/' + ch.id + '"><div class="chno">' + ico(ch) + '</div><div class="grow"><small class="bno">' + t('chapter') + ' ' + ch.no + '</small><b>' + esc(ch.title) + '</b><p>' + esc(ch.blurb) + '</p>' + bar(p.pct, 'ac') + '<small>' + p.done + '/' + p.total + ' ' + t('nodeDone') + '</small></div></a>'; }).join('') + '</div>';
   }
 
   function viewChapter(id) {
@@ -80,7 +80,7 @@
     const ex = S().exams[ch.id], p = C.chapterProgress(ch);
     view().innerHTML = topbar(t('chapter') + ' ' + ch.no, '#/') + banner(ch, t('chapter') + ' ' + ch.no, esc(ch.title), '<p>' + esc(ch.blurb) + '</p><div class="bprog"><i style="width:' + p.pct + '%"></i></div>') + '<div class="pad">' +
       '<div class="path" style="' + chs(ch) + '">' + ch.nodes.map((n, i) => { const st = C.nodeState(n.id), un = C.nodeUnlocked(n.id); return '<a class="node ' + (un ? '' : 'lock') + ' ' + st.level + '" href="#/node/' + n.id + '"><div class="dot">' + (un ? (st.level === 'lMastered' ? '★' : i + 1) : '🔒') + '</div><div class="grow"><b>' + rich(n.title) + '</b><small>' + n.minutes + ' ' + t('min') + ' · ' + n.questions.length + ' ' + t('questions') + '</small>' + (un ? bar(st.strength, st.level === 'lMastered' ? 'gold' : 'ac') : '<small>' + t('lockedHint') + '</small>') + '</div>' + (un ? pill(st.level) : '') + '</a>'; }).join('') + '</div>' +
-      Rewards.chapterExtras(ch) + Explain.chapterCards(ch.id) + '<a class="card cta exam" style="' + chs(ch) + '" href="#/exam/' + ch.id + '"><div class="ctaic">🎓</div><div class="grow"><small>' + t('exam') + (ex ? ' · ' + t('bestScore') + ' ' + ex.best + '%' : '') + '</small><b>' + t('examStart') + '</b><span class="go">›</span></div></a></div>';
+      Rewards.chapterExtras(ch) + Explain.chapterCards(ch.id) + Struct.chapterCard(ch.no) + '<a class="card cta exam" style="' + chs(ch) + '" href="#/exam/' + ch.id + '"><div class="ctaic">🎓</div><div class="grow"><small>' + t('exam') + (ex ? ' · ' + t('bestScore') + ' ' + ex.best + '%' : '') + '</small><b>' + t('examStart') + '</b><span class="go">›</span></div></a></div>';
   }
 
   function viewNode(id) {
@@ -160,7 +160,7 @@
     if (q.t === 'mcq') { document.querySelectorAll('.opt').forEach((b) => { const oi = +b.dataset.v; if (oi === q.a) b.classList.add('right'); else if (oi === resp) b.classList.add('wrong'); }); }
     if (q.t === 'tf') { document.querySelectorAll('.opt').forEach((b) => { const bv = b.dataset.v === 'true'; if (bv === q.a) b.classList.add('right'); else if (bv === resp) b.classList.add('wrong'); }); }
     const last = sess.i === sess.qs.length - 1 && !(sess.kind === 'node' && !sess.retry && sess.results.some((r) => !r.ok));
-    $('#fb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + t('correct') : '✗ ' + t('incorrect')) + '</b>' + (!ok ? '<div class="ca"><small>' + t('correctAnswer') + '</small><div>' + answerText(q) + '</div></div>' : '') + '<div class="ex"><small>' + t('explanation') + '</small><div>' + rich(q.e) + '</div></div>' + Rewards.whyHTML(q, resp) + (ok ? '' : Explain.hint(q.id)) + '</div>';
+    $('#fb').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'no') + '"><b>' + (ok ? '✓ ' + t('correct') : '✗ ' + t('incorrect')) + '</b>' + (!ok ? '<div class="ca"><small>' + t('correctAnswer') + '</small><div>' + answerText(q) + '</div></div>' : '') + '<div class="ex"><small>' + t('explanation') + '</small><div>' + rich(q.e) + '</div></div>' + Rewards.whyHTML(q, resp) + (ok ? '' : Explain.hint(q.id)) + (window.AskWhy ? AskWhy.html(q, resp, ok) : '') + '</div>';
     const btn = $('#chk'); btn.disabled = false; btn.dataset.act = 'next'; btn.textContent = (sess.i === sess.qs.length - 1 && !needRetry()) ? t('finish') : t('next');
     if (!ok) $('#fb').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     const hb = $('#hintbtn'); if (hb) hb.hidden = true;
@@ -212,7 +212,7 @@
   function viewLab(sim) {
     setNav('lab');
     if (!sim) {
-      view().innerHTML = topbar(t('labTitle')) + '<div class="pad"><p class="muted">' + t('labIntro') + '</p>' + [['balance', '⚖️', 'balanceD'], ['shells', '⚛️', 'shellsD'], ['collide', '💥', 'collideD'], ['mole', '🧮', 'moleD']].map((x) => '<a class="card cta lab" href="#/lab/' + x[0] + '"><div class="emoji">' + x[1] + '</div><div><b>' + t(x[0]) + '</b><p>' + t(x[2]) + '</p></div></a>').join('') + ['ptable', 'phlab', 'titrlab', 'ratelab'].map((k) => { const m = (window.SimsMeta || {})[k]; return m ? '<a class="card cta lab" href="#/lab/' + k + '"><div class="emoji">' + m.ico + '</div><div><b>' + (S().lang === 'ms' ? m.ms : m.en) + '</b><p>' + (S().lang === 'ms' ? m.dms : m.den) + '</p></div></a>' : ''; }).join('') + Explain.homeCard() + '</div>';
+      view().innerHTML = topbar(t('labTitle')) + '<div class="pad"><p class="muted">' + t('labIntro') + '</p>' + [['balance', '⚖️', 'balanceD'], ['shells', '⚛️', 'shellsD'], ['collide', '💥', 'collideD'], ['mole', '🧮', 'moleD']].map((x) => '<a class="card cta lab" href="#/lab/' + x[0] + '"><div class="emoji">' + x[1] + '</div><div><b>' + t(x[0]) + '</b><p>' + t(x[2]) + '</p></div></a>').join('') + ['ptable', 'phlab', 'titrlab', 'ratelab', 'saltlab', 'dotcross', 'bondlab'].map((k) => { const m = (window.SimsMeta || {})[k]; return m ? '<a class="card cta lab" href="#/lab/' + k + '"><div class="emoji">' + m.ico + '</div><div><b>' + (S().lang === 'ms' ? m.ms : m.en) + '</b><p>' + (S().lang === 'ms' ? m.dms : m.den) + '</p></div></a>' : ''; }).join('') + Explain.homeCard() + '</div>';
       return;
     }
     view().innerHTML = topbar((window.SimsMeta && SimsMeta[sim]) ? (S().lang === 'ms' ? SimsMeta[sim].ms : SimsMeta[sim].en) : t(sim), '#/lab') + '<div class="pad" id="simhost"></div>';
@@ -221,8 +221,8 @@
   function viewMe() {
     setNav('me'); const s = S(), acc = s.stats.answered ? Math.round(100 * s.stats.correct / s.stats.answered) : 0;
     const ex = Extra.meCards();
-    view().innerHTML = topbar(t('me')) + '<div class="pad">' + ex.account + '<div class="card"><div class="stats3"><div><b>' + s.stats.answered + '</b><small>' + t('answered') + '</small></div><div><b>' + acc + '%</b><small>' + t('accuracy') + '</small></div><div><b>' + s.stats.sessions + '</b><small>' + t('sessions') + '</small></div></div><div class="stats3"><div><b>' + s.xp + '</b><small>XP</small></div><div><b>' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>' + (s.streak.best || 0) + '</b><small>🔥 best</small></div></div></div>' +
-      Rewards.meCards() + Cards.homeCard() + '<h2>' + t('achievements') + '</h2><div class="ach">' + C.ACH.map((a) => '<div class="a ' + (s.ach[a[0]] ? 'on' : '') + '"><div class="ic">' + (s.ach[a[0]] ? a[1] : '🔒') + '</div><b>' + t('ach_' + a[0]) + '</b><small>' + t('ach_' + a[0] + '_d') + '</small></div>').join('') + '</div>' +
+    view().innerHTML = topbar(t('me')) + '<div class="pad">' + Profile.meCard() + ex.account + '<div class="card"><div class="stats3"><div><b>' + s.stats.answered + '</b><small>' + t('answered') + '</small></div><div><b>' + acc + '%</b><small>' + t('accuracy') + '</small></div><div><b>' + s.stats.sessions + '</b><small>' + t('sessions') + '</small></div></div><div class="stats3"><div><b>' + s.xp + '</b><small>XP</small></div><div><b>' + C.currentStreak() + '</b><small>' + t('streak') + '</small></div><div><b>' + (s.streak.best || 0) + '</b><small>🔥 best</small></div></div></div>' +
+      Rewards.meCards() + Pack.card() + Cards.homeCard() + '<h2>' + t('achievements') + '</h2><div class="ach">' + C.ACH.map((a) => '<div class="a ' + (s.ach[a[0]] ? 'on' : '') + '"><div class="ic">' + (s.ach[a[0]] ? a[1] : '🔒') + '</div><b>' + t('ach_' + a[0]) + '</b><small>' + t('ach_' + a[0] + '_d') + '</small></div>').join('') + '</div>' +
       '<h2>' + t('settings') + '</h2><div class="card set"><div class="between"><span>' + t('language') + '</span><span class="seg"><button data-act="setlang" data-v="en" class="' + (s.lang === 'en' ? 'on' : '') + '">English</button><button data-act="setlang" data-v="ms" class="' + (s.lang === 'ms' ? 'on' : '') + '">Melayu</button></span></div>' +
       '<div class="between"><span>' + t('theme') + '</span><span class="seg">' + ['auto', 'light', 'dark'].map((x) => '<button data-act="settheme" data-v="' + x + '" class="' + (s.theme === x ? 'on' : '') + '">' + t('theme' + x[0].toUpperCase() + x.slice(1)) + '</button>').join('') + '</span></div>' +
       ex.size + '<label class="between"><span>' + t('openAll') + '</span><input type="checkbox" data-act="openall" ' + (s.openAll ? 'checked' : '') + '></label></div>' +
@@ -243,7 +243,7 @@
     else if (a === 'hint') { const q = sess.qs[sess.i].q; if (q.h && sess.hint < q.h.length) { sess.hint++; let box = $('#hintbox'); if (!box) { box = document.createElement('div'); box.id = 'hintbox'; box.className = 'box key'; $('#fb').before(box); } box.innerHTML = '💡 ' + q.h.slice(0, sess.hint).map(rich).join('<br>'); if (sess.hint >= q.h.length) el.disabled = true; } }
     else if (a === 'mv') { const v = sess.qs[sess.i].view, p = +el.dataset.p, d = +el.dataset.d, np = p + d; if (np >= 0 && np < v.order.length) { [v.order[p], v.order[np]] = [v.order[np], v.order[p]]; const q = sess.qs[sess.i].q; $('.ord').outerHTML = inputHTML(q, v).replace(/^<p[^>]*>.*?<\/p>/, ''); } }
     else if (a === 'quit') { e.preventDefault(); stopTimer(); const s0 = sess; sess = null; if (s0 && s0.node) go('#/ch/' + C.nodeMap[s0.node.id].ch.id); else if (s0 && s0.ch) go('#/ch/' + s0.ch.id); else go('#/'); }
-    else if (a === 'export') { const b = new Blob([C.exportData()], { type: 'application/json' }); const u = URL.createObjectURL(b); const l = document.createElement('a'); l.href = u; l.download = 'kimia-t4-progress-' + C.dayKey() + '.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); toast(t('exported')); }
+    else if (a === 'export') Profile.doBackup();
     else if (a === 'reset') { if (confirm(t('confirmReset'))) { C.reset(); applyTheme(); route(); } }
     else if (a === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall = null; }
   });
@@ -275,7 +275,12 @@
     if (a === 'challenge' || a === 'cert' || a === 'sheets') return Rewards.pages[a]();
     if (a === 'sheet') return Rewards.pages.sheet(b);
     if (a === 'explain') return b ? Explain.play(b) : Explain.hub();
+    if (a === 'struct') return Struct.route(b, p[2], p[3]);
     if (a === 'cards') return Cards.hub();
+    if (a === 'srs') return Cards.srs();
+    if (a === 'profile') return Profile.page();
+    if (a === 'bond') return viewLab('bondlab');
+    if (a === 'pack') return Pack.route(b);
     if (a === 'flash') return Cards.flash(decodeURIComponent(b || ''));
     if (a === 'match') return Cards.match(decodeURIComponent(b || ''));
     if (a === 'about') return Extra.about();

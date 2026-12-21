@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.14.1
+- Adding a profile while the current one is still unnamed now names that profile and keeps all its existing progress (no empty second profile).
+
+## 1.14.0
+- Profiles: first-run welcome, profile bar on Home, a profile page (name, avatar, school, SPM goal) and several students per device, each with their own progress.
+- Progress safety: schema versioning with migrations, automatic safety copy before every update, rolling copy, rescue of unreadable data, persistent-storage request, full backup bundle and merge-only restore. The default profile keeps the original storage key, so existing progress is untouched.
+- Smart review: spaced repetition for element symbols, ions, compounds and key terms (Again / Good / Easy, up to 10 new cards a day, due count on Home).
+- Bonding comparison lab: virtual tests (melting point, conductivity, solubility), property sorting, mystery substance.
+- Ask why: after every answer, explain-it-back, key terms used, related animation and one more similar question.
+- Revision packs: printable or downloadable (works offline) summaries by chapter with reference tables and your weak questions; offline status card.
+
+## 1.13.0
+- "Predict first" prompts in the pH, titration and rate labs (toggle in each lab; 1 XP per correct prediction, capped at 5 per day).
+- New Salt preparation lab: 9 salts, three methods (acid + solid, titration, precipitation), reactant checks with reasons, ordered procedure with apparatus pictures, equation marking, quiz; 8 marks per salt.
+- New Dot-and-cross builder: 15 ionic and covalent compounds built electron by electron with undo, hints and octet/duplet check.
+- Equation checker now also accepts ASCII charges such as Pb2+ and I-.
+
+## 1.12.0 – 2026-12-20
+- Structured and calculation questions with step marking: 38 SPM-style questions (154 marks) across Bab 2–8. Numeric steps accept equivalent forms (6.02×10^23, 6.02e23) and give follow-through (ECF) marks when later steps correctly use an earlier wrong answer; common slips (e.g. forgetting cm³ → dm³) get a specific tip. Written answers are marked against a keyword mark scheme and can be corrected by tick-boxes. Chemical equations are checked for formulae and balancing, with a symbol palette for subscripts, charges and arrows. XP is awarded for each new mark (best score only), plus a bonus for full marks. Reachable from Home and each chapter page.
+
 ## 1.11.0 – 2026-12-20
 - Periodic table explorer in the Lab: tap any of 118 elements (default view: elements 1–36) for electron arrangement with an animated shell diagram, group, period, protons/neutrons/electrons, state, common ion and facts. Colour by category, physical state, valence electrons or atom size; search by name, symbol or number; trend explorer (Group 1, 17, 18, Period 3, transition elements) with bar charts and explanations; 5-question table challenge (+5 XP daily).
 

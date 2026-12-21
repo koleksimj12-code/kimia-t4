@@ -223,5 +223,5 @@
   window.addEventListener('hashchange', () => { stopChallenge(); });
   function leave() { document.body.classList.remove('sheetmode'); }
 
-  window.Rewards = { after, homeCards, meCards, chapterExtras, whyHTML, badgeRow, leave, stopChallenge, pages: { challenge: challengeIntro, cert: certPage, sheets: sheetsPage, sheet: sheetPage }, strings: R };
+  window.Rewards = { sheetHTML, after, homeCards, meCards, chapterExtras, whyHTML, badgeRow, leave, stopChallenge, pages: { challenge: challengeIntro, cert: certPage, sheets: sheetsPage, sheet: sheetPage }, strings: R };
 })();
